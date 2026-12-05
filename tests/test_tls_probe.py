@@ -148,3 +148,25 @@ def test_tls13_only_server_still_probed(monkeypatch):
     assert r["reachable"] == "yes (probe only)" and r["pq_kex"] == "supported"
     s = idx.summarise([r])
     assert s["pq_measured"] == 1 and s["pq_kex_supported"] == 1 and s["measured"] == 0
+
+
+def test_probe_offers_all_hybrid_groups():
+    from qready.pqprobe import build_client_hello, HYBRID_GROUPS
+    ch = build_client_hello("example.com", HYBRID_GROUPS)
+    for g in (b"\x11\xec", b"\x11\xeb", b"\x11\xed"):
+        assert g in ch
+
+
+def test_parse_secp256_hybrid_counts_as_supported():
+    import struct
+    from qready.pqprobe import parse_server_response, HRR_RANDOM
+    exts = struct.pack("!HH", 0x002B, 2) + b"\x03\x04" + struct.pack("!HH", 0x0033, 2) + b"\x11\xeb"
+    body = b"\x03\x03" + HRR_RANDOM + b"\x00" + b"\x13\x01" + b"\x00" + struct.pack("!H", len(exts)) + exts
+    hs = b"\x02" + struct.pack("!I", len(body))[1:] + body
+    rec = b"\x16\x03\x03" + struct.pack("!H", len(hs)) + hs
+    buf = [rec]
+    def take(n):
+        d, buf[0] = buf[0][:n], buf[0][n:]
+        return d
+    r = parse_server_response(take)
+    assert r["result"] == "supported" and "SecP256r1MLKEM768" in r["detail"]

@@ -13,6 +13,8 @@ import struct
 
 GROUPS = {0x11EC: "X25519MLKEM768", 0x11EB: "SecP256r1MLKEM768", 0x11ED: "SecP384r1MLKEM1024",
           0x6399: "X25519Kyber768Draft00", 0x001D: "x25519", 0x0017: "secp256r1", 0x0018: "secp384r1"}
+# All standardised hybrid ML-KEM groups. BSI TR-02102-2 favours the SecP* variants; browsers use X25519MLKEM768.
+HYBRID_GROUPS = [0x11EC, 0x11EB, 0x11ED]
 HRR_RANDOM = bytes.fromhex("CF21AD74E59A6111BE1D8C021E65B891C2A211167ABB8C5E079E09E2C8A8339C")
 
 
@@ -83,7 +85,7 @@ def parse_server_response(data_iter) -> dict:
 def probe_pq_kex(host: str, port: int = 443, timeout: float = 8.0, groups: list[int] | None = None) -> dict:
     try:
         with socket.create_connection((host, port), timeout=timeout) as sock:
-            sock.sendall(build_client_hello(host, groups or [0x11EC]))
+            sock.sendall(build_client_hello(host, groups or HYBRID_GROUPS))
             return parse_server_response(lambda n: _recv_exact(sock, n))
     except (OSError, ConnectionError, struct.error, IndexError) as e:
         return {"result": "error", "detail": str(e)}

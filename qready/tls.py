@@ -81,13 +81,13 @@ def check_tls(host: str, port: int = 443, timeout: float = 8.0) -> list[Finding]
         note="Outdated TLS version - disable." if old else "", extra={"cipher": h["cipher"], "bits": h["bits"]},
     ))
     if pq["result"] == "supported":
-        findings.append(Finding(algorithm="ML-KEM (X25519MLKEM768 key exchange)", primitive="kem",
+        findings.append(Finding(algorithm="ML-KEM (hybrid key exchange)", primitive="kem",
                                 status="quantum-safe", source="tls", location=location, snippet=pq["detail"],
                                 note="Hybrid post-quantum key exchange supported. Good."))
     elif pq["result"] == "not-supported":
         findings.append(Finding(algorithm="ECDH (classical key exchange only)", primitive="key-agree",
                                 status="quantum-vulnerable", source="tls", location=location, snippet=pq["detail"],
-                                note="No hybrid PQC key exchange: traffic is exposed to 'store now, decrypt later'. "
+                                note="No hybrid PQC key exchange (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024): traffic is exposed to 'store now, decrypt later'. "
                                      "Enable X25519MLKEM768 (OpenSSL 3.5+, recent nginx/Caddy, most CDNs)."))
     findings.append(cert_finding(h["cert"], location, False, source="tls"))
     return findings
