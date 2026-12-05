@@ -123,3 +123,16 @@ def test_index_helpers(tmp_path):
     s = summarise(res)
     assert s["measured"] == 2 and s["pq_kex_supported"] == 1 and s["pq_kex_supported_pct"] == 50
     assert s["cert_algorithms"] == {"ECDSA": 1, "RSA": 1} and s["expiring_30d"] == 1
+
+
+def test_old_client_tls_inference(monkeypatch):
+    import qready.index as idx
+    monkeypatch.setattr(idx, "CLIENT_TLS13", False)
+    monkeypatch.setattr(idx, "handshake", lambda *a, **k: {
+        "version": "TLSv1.2", "cipher": "X", "bits": 128, "cert_algorithm": "RSA", "cert_key_size": 2048,
+        "cert_sig_hash": "sha256", "cert_issuer": "CN=R", "intercepted": None,
+        "cert_not_after": dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=90)})
+    monkeypatch.setattr(idx, "probe_pq_kex", lambda *a, **k: {"result": "supported", "detail": "HRR"})
+    assert idx.survey_one({"company": "A", "domain": "a.de", "sector": ""})["tls_version"] == "TLSv1.3 (from probe)"
+    monkeypatch.setattr(idx, "probe_pq_kex", lambda *a, **k: {"result": "not-supported", "detail": "alert 40"})
+    assert idx.survey_one({"company": "A", "domain": "a.de", "sector": ""})["tls_version"].startswith("unknown")

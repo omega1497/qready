@@ -16,6 +16,8 @@ from pathlib import Path
 from .pqprobe import probe_pq_kex
 from .tls import handshake, proxy_env
 
+CLIENT_TLS13 = getattr(ssl, "HAS_TLSv1_3", False) and "LibreSSL" not in ssl.OPENSSL_VERSION
+
 FIELDS = ["company", "domain", "sector", "reachable", "tls_version", "cipher", "pq_kex", "pq_detail",
           "cert_algorithm", "cert_key_size", "cert_sig_hash", "cert_issuer", "cert_expires",
           "days_to_expiry", "intercepted", "error"]
@@ -59,6 +61,10 @@ def survey_one(row: dict, timeout: float = 8.0) -> dict:
     )
     pq = probe_pq_kex(row["domain"], 443, timeout)
     out.update(pq_kex=pq["result"], pq_detail=pq["detail"])
+    if not CLIENT_TLS13:
+        # This Python's TLS library cannot speak TLS 1.3, so the handshake version says nothing about
+        # the server. A server that answers the PQC probe with a HelloRetryRequest does speak TLS 1.3.
+        out["tls_version"] = "TLSv1.3 (from probe)" if pq["result"] == "supported" else "unknown (client lacks TLS 1.3)"
     return out
 
 
@@ -68,7 +74,7 @@ def summarise(results: list[dict]) -> dict:
     pct = lambda k: round(100 * k / n) if n else 0
     algos = Counter(r["cert_algorithm"].split(" ")[0] for r in ok)
     pq_yes = sum(r["pq_kex"] == "supported" for r in ok)
-    tls13 = sum(r["tls_version"] == "TLSv1.3" for r in ok)
+    tls13 = sum(r["tls_version"].startswith("TLSv1.3") for r in ok)
     rsa_sizes = Counter(str(r["cert_key_size"]) for r in ok if r["cert_algorithm"] == "RSA")
     return {
         "date": dt.date.today().isoformat(), "total": len(results), "measured": n,
@@ -89,7 +95,7 @@ def to_markdown(summary: dict, results: list[dict], title: str) -> str:
              f"(unreachable: {s['unreachable']}, intercepted: {s['intercepted']})",
              f"- Hybrid post-quantum key exchange (X25519MLKEM768): **{s['pq_kex_supported']} of {s['measured']} "
              f"({s['pq_kex_supported_pct']}%)**",
-             f"- TLS 1.3: {s['tls13']} of {s['measured']} ({s['tls13_pct']}%)",
+             f"- TLS 1.3 confirmed: {s['tls13']} of {s['measured']} ({s['tls13_pct']}%)" + ("" if CLIENT_TLS13 else " (lower bound: client could not test TLS 1.3 directly)"),
              f"- Certificate keys: " + ", ".join(f"{k} {v}" for k, v in sorted(s["cert_algorithms"].items())),
              "- All certificate keys are still classical (RSA/ECDSA); no public CA issues PQC certificates yet."
              if all(k in ("RSA", "ECDSA", "EdDSA") for k in s["cert_algorithms"]) else "",
@@ -107,6 +113,9 @@ def to_markdown(summary: dict, results: list[dict], title: str) -> str:
 def run_index(domains_file: str, out_dir: str, title: str, workers: int = 8, timeout: float = 8.0,
               force: bool = False, echo=print) -> dict:
     rows = read_domains(domains_file)
+    if not CLIENT_TLS13:
+        echo(f"NOTE: this Python uses {ssl.OPENSSL_VERSION}, which cannot do TLS 1.3. TLS versions are "
+             "inferred from the PQC probe; use Python 3.10+ from python.org or Homebrew for full results.")
     if proxy_env():
         echo("WARNING: an HTTPS proxy is configured in this environment; results may reflect the proxy.")
     with ThreadPoolExecutor(max_workers=workers) as pool:
