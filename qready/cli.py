@@ -1,0 +1,87 @@
+"""qready command-line interface."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import click
+
+from . import __version__
+from .scanner import scan_path
+from .tls import check_tls
+from .risk import prioritise, summarise
+from .cbom import to_cbom
+from .report import to_markdown, to_html
+
+
+@click.group()
+@click.version_option(__version__)
+def main():
+    """qready - find quantum-vulnerable cryptography and plan the migration."""
+
+
+@main.command()
+@click.argument("path", type=click.Path(exists=True), required=False)
+@click.option("--tls", "tls_targets", multiple=True, help="host[:port] to check live TLS (repeatable)")
+@click.option("--out", "out_dir", type=click.Path(), default="qready-report", show_default=True)
+@click.option("--include-tests/--exclude-tests", default=True, show_default=True,
+              help="Include findings in test/example code (they get low priority).")
+@click.option("--ai", "use_ai", is_flag=True, help="Generate an AI migration plan (needs ANTHROPIC_API_KEY).")
+@click.option("--no-paths", is_flag=True, help="With --ai: do not send file paths to the AI.")
+@click.option("--fail-on", type=click.Choice(["none", "broken", "quantum-vulnerable"]), default="none",
+              show_default=True, help="Exit code 1 if such findings exist outside tests (for CI).")
+def scan(path, tls_targets, out_dir, include_tests, use_ai, no_paths, fail_on):
+    """Scan PATH (repo or folder) and/or live TLS endpoints."""
+    if not path and not tls_targets:
+        raise click.UsageError("Give a PATH and/or at least one --tls host")
+    findings = []
+    target_parts = []
+    if path:
+        click.echo(f"Scanning {path} ...", err=True)
+        findings += scan_path(path)
+        target_parts.append(Path(path).resolve().name)
+    for t in tls_targets:
+        host, _, port = t.partition(":")
+        click.echo(f"Checking TLS {host}:{port or 443} ...", err=True)
+        findings += check_tls(host, int(port or 443))
+        target_parts.append(host)
+    if not include_tests:
+        findings = [f for f in findings if not f.is_test]
+    target = " + ".join(target_parts)
+
+    findings = prioritise(findings)
+    summary = summarise(findings)
+
+    ai_plan = None
+    if use_ai:
+        from .ai import generate_plan
+        try:
+            click.echo("Generating AI migration plan ...", err=True)
+            ai_plan = generate_plan(summary, include_paths=not no_paths)
+        except Exception as e:  # keep the scan useful even if AI fails
+            click.echo(f"AI plan skipped: {e}", err=True)
+
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "cbom.json").write_text(json.dumps(to_cbom(findings, target), indent=2))
+    (out / "findings.json").write_text(json.dumps([f.to_dict() for f in findings], indent=2))
+    (out / "report.md").write_text(to_markdown(target, findings, summary, ai_plan))
+    (out / "report.html").write_text(to_html(target, findings, summary, ai_plan))
+
+    s = summary["by_status"]
+    click.echo(f"\nQuantum readiness: {summary['score']}/100 (grade {summary['grade']})")
+    click.echo(f"  broken: {s.get('broken', 0)}  quantum-vulnerable: {s.get('quantum-vulnerable', 0)}  "
+               f"weakened: {s.get('weakened', 0)}  quantum-safe: {s.get('quantum-safe', 0)}")
+    for g in summary["plan"][:5]:
+        click.echo(f"  -> {g['algorithm']}: {g['count']} uses in {len(g['files'])} files (priority {g['max_priority']})")
+    click.echo(f"\nReports written to {out}/ (report.html, report.md, cbom.json, findings.json)")
+
+    if fail_on != "none":
+        bad = {"broken"} if fail_on == "broken" else {"broken", "quantum-vulnerable"}
+        if any(f.status in bad and not f.is_test for f in findings):
+            sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
