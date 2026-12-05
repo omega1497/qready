@@ -98,7 +98,7 @@ def index(domains_file, out_dir, title, workers, force):
     except RuntimeError as e:
         raise click.ClickException(str(e))
     click.echo(f"\n{title}: measured {s['measured']} of {s['total']} domains")
-    click.echo(f"  Hybrid PQC key exchange: {s['pq_kex_supported']} ({s['pq_kex_supported_pct']}%)")
+    click.echo(f"  Hybrid PQC key exchange: {s['pq_kex_supported']} of {s['pq_measured']} ({s['pq_kex_supported_pct']}%)")
     click.echo(f"  TLS 1.3: {s['tls13']} ({s['tls13_pct']}%)   cert keys: {s['cert_algorithms']}")
     click.echo(f"\nResults in {out_dir}/ (results.csv, summary.md, summary.json)")
 

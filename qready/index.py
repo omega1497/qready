@@ -49,6 +49,12 @@ def survey_one(row: dict, timeout: float = 8.0) -> dict:
         h = handshake(row["domain"], 443, timeout)
     except (OSError, ssl.SSLError, ValueError) as e:
         out.update(reachable="no", error=str(e)[:200])
+        # A TLS-1.3-only server rejects an old client, but the PQC probe builds its own TLS 1.3
+        # ClientHello, so it can still answer the key-exchange question.
+        pq = probe_pq_kex(row["domain"], 443, timeout)
+        if pq["result"] in ("supported", "not-supported"):
+            out.update(reachable="yes (probe only)", pq_kex=pq["result"], pq_detail=pq["detail"],
+                       tls_version="TLSv1.3 (from probe)" if pq["result"] == "supported" else "")
         return out
     exp = h["cert_not_after"]
     out.update(
@@ -70,17 +76,20 @@ def survey_one(row: dict, timeout: float = 8.0) -> dict:
 
 def summarise(results: list[dict]) -> dict:
     ok = [r for r in results if r["reachable"] == "yes" and r["intercepted"] == "no"]
+    probe_only = [r for r in results if r["reachable"] == "yes (probe only)"]
     n = len(ok)
     pct = lambda k: round(100 * k / n) if n else 0
     algos = Counter(r["cert_algorithm"].split(" ")[0] for r in ok)
-    pq_yes = sum(r["pq_kex"] == "supported" for r in ok)
+    pq_yes = sum(r["pq_kex"] == "supported" for r in ok + probe_only)
+    n_pq = n + len(probe_only)
     tls13 = sum(r["tls_version"].startswith("TLSv1.3") for r in ok)
     rsa_sizes = Counter(str(r["cert_key_size"]) for r in ok if r["cert_algorithm"] == "RSA")
     return {
         "date": dt.date.today().isoformat(), "total": len(results), "measured": n,
-        "unreachable": sum(r["reachable"] == "no" for r in results),
+        "unreachable": sum(r["reachable"] == "no" for r in results), "probe_only": len(probe_only),
         "intercepted": sum(r["intercepted"] == "yes" for r in results),
-        "pq_kex_supported": pq_yes, "pq_kex_supported_pct": pct(pq_yes),
+        "pq_measured": n_pq, "pq_kex_supported": pq_yes,
+        "pq_kex_supported_pct": round(100 * pq_yes / n_pq) if n_pq else 0,
         "pq_kex_errors": sum(r["pq_kex"] == "error" for r in ok),
         "tls13": tls13, "tls13_pct": pct(tls13),
         "cert_algorithms": dict(algos), "rsa_key_sizes": dict(rsa_sizes),
@@ -93,7 +102,7 @@ def to_markdown(summary: dict, results: list[dict], title: str) -> str:
     lines = [f"# {title}", f"_Measured {s['date']} with qready (passive TLS handshake + PQC key-exchange probe)_", "",
              f"- Domains measured: **{s['measured']} of {s['total']}** "
              f"(unreachable: {s['unreachable']}, intercepted: {s['intercepted']})",
-             f"- Hybrid post-quantum key exchange (X25519MLKEM768): **{s['pq_kex_supported']} of {s['measured']} "
+             f"- Hybrid post-quantum key exchange (X25519MLKEM768): **{s['pq_kex_supported']} of {s['pq_measured']} "
              f"({s['pq_kex_supported_pct']}%)**",
              f"- TLS 1.3 confirmed: {s['tls13']} of {s['measured']} ({s['tls13_pct']}%)" + ("" if CLIENT_TLS13 else " (lower bound: client could not test TLS 1.3 directly)"),
              f"- Certificate keys: " + ", ".join(f"{k} {v}" for k, v in sorted(s["cert_algorithms"].items())),

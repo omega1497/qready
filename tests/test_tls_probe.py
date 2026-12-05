@@ -136,3 +136,15 @@ def test_old_client_tls_inference(monkeypatch):
     assert idx.survey_one({"company": "A", "domain": "a.de", "sector": ""})["tls_version"] == "TLSv1.3 (from probe)"
     monkeypatch.setattr(idx, "probe_pq_kex", lambda *a, **k: {"result": "not-supported", "detail": "alert 40"})
     assert idx.survey_one({"company": "A", "domain": "a.de", "sector": ""})["tls_version"].startswith("unknown")
+
+
+def test_tls13_only_server_still_probed(monkeypatch):
+    import qready.index as idx
+    def fail(*a, **k):
+        raise ssl.SSLError("tlsv1 alert protocol version")
+    monkeypatch.setattr(idx, "handshake", fail)
+    monkeypatch.setattr(idx, "probe_pq_kex", lambda *a, **k: {"result": "supported", "detail": "HRR"})
+    r = idx.survey_one({"company": "A", "domain": "a.de", "sector": ""})
+    assert r["reachable"] == "yes (probe only)" and r["pq_kex"] == "supported"
+    s = idx.summarise([r])
+    assert s["pq_measured"] == 1 and s["pq_kex_supported"] == 1 and s["measured"] == 0
