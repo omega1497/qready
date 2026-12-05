@@ -30,9 +30,11 @@ def main():
               help="Include findings in test/example code (they get low priority).")
 @click.option("--ai", "use_ai", is_flag=True, help="Generate an AI migration plan (needs ANTHROPIC_API_KEY).")
 @click.option("--no-paths", is_flag=True, help="With --ai: do not send file paths to the AI.")
+@click.option("--policy", type=click.Choice(["none", "bsi"]), default="none", show_default=True,
+              help="Assess findings against a policy (bsi = BSI TR-02102, German summary in bsi-report.md).")
 @click.option("--fail-on", type=click.Choice(["none", "broken", "quantum-vulnerable"]), default="none",
               show_default=True, help="Exit code 1 if such findings exist outside tests (for CI).")
-def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_paths, fail_on):
+def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_paths, policy, fail_on):
     """Scan PATH (repo or folder) and/or live TLS endpoints."""
     if not path and not tls_targets and not ssh_targets:
         raise click.UsageError("Give a PATH and/or at least one --tls or --ssh host")
@@ -73,7 +75,19 @@ def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_path
     out.mkdir(parents=True, exist_ok=True)
     (out / "cbom.json").write_text(json.dumps(to_cbom(findings, target), indent=2))
     (out / "findings.json").write_text(json.dumps([f.to_dict() for f in findings], indent=2))
-    (out / "report.md").write_text(to_markdown(target, findings, summary, ai_plan))
+    md = to_markdown(target, findings, summary, ai_plan)
+    if policy == "bsi":
+        from .policy import apply_policy, policy_summary, policy_markdown_de
+        assessments = apply_policy(findings, "bsi")
+        psum = policy_summary(assessments)
+        bsi_md = policy_markdown_de(psum, assessments, target)
+        (out / "bsi-report.md").write_text(bsi_md, encoding="utf-8")
+        md += "\n" + bsi_md
+        c = psum["counts"]
+        click.echo(f"BSI TR-02102: not recommended {c.get('not-recommended', 0)}, "
+                   f"acceptable until 2031 {c.get('acceptable-until-2031', 0)}, "
+                   f"until 2035 {c.get('acceptable-until-2035', 0)}, recommended {c.get('recommended', 0)}", err=True)
+    (out / "report.md").write_text(md, encoding="utf-8")
     (out / "report.html").write_text(to_html(target, findings, summary, ai_plan))
 
     s = summary["by_status"]

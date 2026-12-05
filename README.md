@@ -57,6 +57,16 @@ Output of `qready scan` in `qready-report/`:
 Prioritisation boosts key exchange ("store now, decrypt later"), deployed assets (certs, TLS, key files) and
 **private keys committed to the repo**; test/example code is down-ranked.
 
+## BSI TR-02102 mode
+
+```bash
+qready scan path/to/repo --tls example.com --policy bsi
+```
+
+Rates every finding against BSI TR-02102-1/-2/-4 (version 2026-01): not recommended, recommended until end of 2031
+(classical key agreement), until end of 2035 (classical signatures), hybrid only, or recommended, each with chapter and page.
+Writes a German summary to `bsi-report.md`. Automated technical assessment, not a certification or legal advice.
+
 ## Tests
 
 ```bash
