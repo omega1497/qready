@@ -179,9 +179,14 @@ SECURITY_HEADERS = {
     "Cache-Control": "no-store",
 }
 
+SITE = os.environ.get("QREADY_SITE_URL", "https://omega1497.github.io/qready").rstrip("/")
+
 FOOTER = ('<p class="muted">Passive Prüfung: ein normaler TLS-Verbindungsaufbau und eine Anfrage, ob hybrider '
           'Post-Quanten-Schlüsselaustausch angeboten wird. Keine Inhalte, keine Logins. Ergebnisse werden nicht '
-          'gespeichert. Erstellt mit <a href="https://github.com/omega1497/qready">qready</a> (Open Source).</p>')
+          'gespeichert. Erstellt mit <a href="https://github.com/omega1497/qready">qready</a> (Open Source).</p>'
+          f'<p class="muted"><a href="{SITE}/#impressum">Impressum</a> · '
+          f'<a href="{SITE}/#datenschutz">Datenschutz</a> · '
+          f'<a href="{SITE}/">Krypto-Inventur nach BSI TR-02102</a></p>')
 
 
 def page(title: str, body: str, status: int = 200) -> HTMLResponse:
@@ -196,7 +201,7 @@ def form(value: str = "", error: str = "") -> str:
     err = f'<p class="err" role="alert">{html.escape(error)}</p>' if error else ""
     return f"""
 <h1>Quantum-Readiness-Check für Ihre Domain</h1>
-<p>Prüft, ob Ihr Webserver hybriden Post-Quanten-Schlüsselaustausch (X25519MLKEM768) unterstützt, und zeigt
+<p>Prüft, ob Ihr Webserver hybriden Post-Quanten-Schlüsselaustausch (z.&nbsp;B. X25519MLKEM768) unterstützt, und zeigt
 TLS-Version und Zertifikatstyp.</p>
 {err}
 <form method="post" action="/check">
@@ -211,7 +216,7 @@ TLS-Version und Zertifikatstyp.</p>
 
 PQ_TEXT = {
     "supported": ("ok", "Ja",
-                  "Ihr Server unterstützt hybriden Post-Quanten-Schlüsselaustausch (X25519MLKEM768). Aktuelle "
+                  "Ihr Server unterstützt hybriden Post-Quanten-Schlüsselaustausch (ML-KEM, z.&nbsp;B. X25519MLKEM768). Aktuelle "
                   "Browser, die das ebenfalls können, sind damit gegen „Store now, decrypt later“ geschützt: "
                   "heute mitgeschnittener Verkehr kann auch mit einem künftigen Quantencomputer nicht entschlüsselt "
                   "werden."),

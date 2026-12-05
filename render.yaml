@@ -1,0 +1,15 @@
+# Render Blueprint for the optional web checker (web/). Free instance in Frankfurt.
+# Deploy: https://render.com/deploy?repo=https://github.com/omega1497/qready
+services:
+  - type: web
+    name: qready-check
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./web/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: QREADY_TRUST_PROXY
+        value: "1"
