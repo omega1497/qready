@@ -18,6 +18,7 @@ Runs 100% locally. Your code never leaves your machine (the optional `--ai` plan
 pip install -e .            # or: pip install -e ".[ai,dev]"
 qready scan path/to/repo
 qready scan path/to/repo --tls example.com --tls mail.example.com:465
+qready scan --ssh git.example.com          # SSH server: PQC key exchange + weak algorithms (no login)
 qready scan . --exclude-tests --fail-on broken        # CI gate
 ANTHROPIC_API_KEY=... qready scan . --ai --no-paths   # AI migration plan (summary only)
 ```

@@ -9,6 +9,7 @@ from pathlib import Path
 from .models import Finding
 from .rules import RULES, CODE_EXT, DEPENDENCY_HINTS
 from . import certs
+from .sshconfig import is_ssh_config_path, scan_ssh_config
 
 SKIP_DIRS = {
     ".git", ".hg", ".svn", "node_modules", "venv", ".venv", "env", "__pycache__",
@@ -117,6 +118,11 @@ def scan_path(root: str | Path) -> list[Finding]:
         ext = p.suffix.lower()
         if p.name in MANIFESTS:
             findings.extend(scan_dependencies(p, rel))
+        if is_ssh_config_path(p):
+            text = _read_text(p)
+            if text:
+                findings.extend(scan_ssh_config(text, rel, is_test_path(rel)))
+            continue
         if ext in KEY_EXT or KEY_NAMES.match(p.name):
             findings.extend(certs.scan_key_file(p, rel, is_test_path(rel)))
             continue

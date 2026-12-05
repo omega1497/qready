@@ -24,6 +24,7 @@ def main():
 @main.command()
 @click.argument("path", type=click.Path(exists=True), required=False)
 @click.option("--tls", "tls_targets", multiple=True, help="host[:port] to check live TLS (repeatable)")
+@click.option("--ssh", "ssh_targets", multiple=True, help="host[:port] to check a live SSH server (repeatable)")
 @click.option("--out", "out_dir", type=click.Path(), default="qready-report", show_default=True)
 @click.option("--include-tests/--exclude-tests", default=True, show_default=True,
               help="Include findings in test/example code (they get low priority).")
@@ -31,16 +32,22 @@ def main():
 @click.option("--no-paths", is_flag=True, help="With --ai: do not send file paths to the AI.")
 @click.option("--fail-on", type=click.Choice(["none", "broken", "quantum-vulnerable"]), default="none",
               show_default=True, help="Exit code 1 if such findings exist outside tests (for CI).")
-def scan(path, tls_targets, out_dir, include_tests, use_ai, no_paths, fail_on):
+def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_paths, fail_on):
     """Scan PATH (repo or folder) and/or live TLS endpoints."""
-    if not path and not tls_targets:
-        raise click.UsageError("Give a PATH and/or at least one --tls host")
+    if not path and not tls_targets and not ssh_targets:
+        raise click.UsageError("Give a PATH and/or at least one --tls or --ssh host")
     findings = []
     target_parts = []
     if path:
         click.echo(f"Scanning {path} ...", err=True)
         findings += scan_path(path)
         target_parts.append(Path(path).resolve().name)
+    for t in ssh_targets:
+        from .sshprobe import check_ssh
+        host, _, port = t.partition(":")
+        click.echo(f"Checking SSH {host}:{port or 22} ...", err=True)
+        findings += check_ssh(host, int(port or 22))
+        target_parts.append(f"ssh:{host}")
     for t in tls_targets:
         host, _, port = t.partition(":")
         click.echo(f"Checking TLS {host}:{port or 443} ...", err=True)
