@@ -82,6 +82,8 @@ def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_path
         psum = policy_summary(assessments)
         bsi_md = policy_markdown_de(psum, assessments, target)
         (out / "bsi-report.md").write_text(bsi_md, encoding="utf-8")
+        from .bsireport import to_html_de
+        (out / "bsi-report.html").write_text(to_html_de(target, summary, psum, assessments), encoding="utf-8")
         md += "\n" + bsi_md
         c = psum["counts"]
         click.echo(f"BSI TR-02102: not recommended {c.get('not-recommended', 0)}, "
@@ -96,7 +98,7 @@ def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_path
                f"weakened: {s.get('weakened', 0)}  quantum-safe: {s.get('quantum-safe', 0)}")
     for g in summary["plan"][:5]:
         click.echo(f"  -> {g['algorithm']}: {g['count']} uses in {len(g['files'])} files (priority {g['max_priority']})")
-    click.echo(f"\nReports written to {out}/ (report.html, report.md, cbom.json, findings.json)")
+    click.echo(f"\nReports written to {out}/ (report.html, report.md, cbom.json, findings.json" + (", bsi-report.html" if policy == "bsi" else "") + ")")
 
     if fail_on != "none":
         bad = {"broken"} if fail_on == "broken" else {"broken", "quantum-vulnerable"}

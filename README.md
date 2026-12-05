@@ -67,6 +67,15 @@ Rates every finding against BSI TR-02102-1/-2/-4 (version 2026-01): not recommen
 (classical key agreement), until end of 2035 (classical signatures), hybrid only, or recommended, each with chapter and page.
 Writes a German summary to `bsi-report.md`. Automated technical assessment, not a certification or legal advice.
 
+## Demo
+
+`examples/demo-mittelstand` is a deliberately flawed sample project (fictional "Musterfirma GmbH"):
+
+```bash
+qready scan examples/demo-mittelstand --policy bsi --out demo-report
+# open demo-report/bsi-report.html and print it to PDF
+```
+
 ## Tests
 
 ```bash
