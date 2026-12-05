@@ -35,7 +35,7 @@
       <h1>Do you know where your quantum-vulnerable cryptography is?</h1>
       <p class="lead">NIS2 requires state-of-the-art security. The EU roadmap and Germany's BSI expect high-risk systems to be quantum-safe by the end of 2030, and the rest largely by 2035. Every roadmap starts with the same step: an inventory of your cryptography.</p>
       <div class="cta">
-        <a class="btn primary" href="#check">Request a free domain check</a>
+        <a class="btn primary" href="https://qready-check.onrender.com">Check your domain now, free</a>
         <a class="btn secondary" href="https://github.com/omega1497/qready">Source code on GitHub</a>
       </div>
     </div>
@@ -81,13 +81,12 @@ qready scan path/to/repo --tls example.com</code></pre>
   <section id="check" aria-labelledby="check-h">
     <div class="wrap">
       <h2 id="check-h">Free quantum readiness check for your domain</h2>
-      <p>Want to know where your public website stands without installing anything? We check your domain and send you the result by email.</p>
-      <ol class="steps">
-        <li>Click the button. Your email client opens a prefilled message.</li>
-        <li>Replace <code>&lt;Domain&gt;</code> in the subject and body with your domain.</li>
-        <li>The message contains the statement: "I am authorised to have this domain checked and I agree to be contacted by email." Only send it if that is true.</li>
-      </ol>
-      <p><a class="btn primary" href="mailto:MustafaTouqir@infovistasolutions.com?subject=Quantum%20Readiness%20Check%3A%20%3CDomain%3E&amp;body=Hello%2C%0D%0A%0D%0Aplease%20run%20a%20passive%20quantum-readiness%20check%20on%20the%20following%20domain%3A%0D%0A%0D%0ADomain%3A%20%3CDomain%3E%0D%0ACompany%3A%20%0D%0AName%3A%20%0D%0A%0D%0AI%20am%20authorised%20to%20have%20this%20domain%20checked%20and%20I%20agree%20to%20be%20contacted%20by%20email.%0D%0A%0D%0AKind%20regards%0D%0A">Request the check by email</a></p>
+      <p>Want to know where your public website stands without installing anything? Enter your domain and see the result instantly, no sign-up (page in German).</p>
+      <p><a class="btn primary" href="https://qready-check.onrender.com">Check your domain now</a></p>
+      <p class="muted">After a quiet period the service can take up to a minute to start.</p>
+      <h3>Want more detail? Free short report by email</h3>
+      <p>We check your domain, explain the result and name the next steps under BSI TR-02102. Your email client opens a prefilled message; replace <code>&lt;Domain&gt;</code> and only send it if you are authorised to have the domain checked.</p>
+      <p><a class="btn secondary" href="mailto:MustafaTouqir@infovistasolutions.com?subject=Quantum%20Readiness%20Check%3A%20%3CDomain%3E&amp;body=Hello%2C%0D%0A%0D%0Aplease%20run%20a%20passive%20quantum-readiness%20check%20on%20the%20following%20domain%3A%0D%0A%0D%0ADomain%3A%20%3CDomain%3E%0D%0ACompany%3A%20%0D%0AName%3A%20%0D%0A%0D%0AI%20am%20authorised%20to%20have%20this%20domain%20checked%20and%20I%20agree%20to%20be%20contacted%20by%20email.%0D%0A%0D%0AKind%20regards%0D%0A">Request the check by email</a></p>
       <div class="note">
         <h3>What is checked</h3>
         <p>Passive only: one normal TLS handshake, as a browser would do (protocol, cipher, certificate), and one single request asking whether the server offers hybrid post-quantum key exchange. No content is fetched, no logins are attempted, no vulnerabilities are exploited.</p>

@@ -102,10 +102,16 @@ def is_public_ip(addr: str) -> bool:
 
 def check_public(host: str) -> None:
     """Raise InvalidDomain unless every resolved address is public (blocks private/loopback/metadata)."""
-    try:
-        ips = resolve_ips(host)
-    except (OSError, UnicodeError):
-        raise InvalidDomain("Die Domain konnte nicht aufgelöst werden (DNS).") from None
+    ips = None
+    for attempt in range(2):  # one retry: the resolver can be briefly unavailable after a cold start
+        try:
+            ips = resolve_ips(host)
+            break
+        except UnicodeError:
+            break
+        except OSError:
+            if attempt == 0:
+                time.sleep(0.7)
     if not ips:
         raise InvalidDomain("Die Domain konnte nicht aufgelöst werden (DNS).")
     if not all(is_public_ip(a) for a in ips):
