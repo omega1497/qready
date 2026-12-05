@@ -83,5 +83,25 @@ def scan(path, tls_targets, out_dir, include_tests, use_ai, no_paths, fail_on):
             sys.exit(1)
 
 
+@main.command()
+@click.argument("domains_file", type=click.Path(exists=True))
+@click.option("--out", "out_dir", type=click.Path(), default="qready-index", show_default=True)
+@click.option("--title", default="Quantum Readiness Index", show_default=True)
+@click.option("--workers", default=8, show_default=True)
+@click.option("--force", is_flag=True, help="Write results even if TLS interception is detected.")
+def index(domains_file, out_dir, title, workers, force):
+    """Passive TLS survey of many domains (CSV with a 'domain' column, or one domain per line)."""
+    from .index import run_index
+    try:
+        s = run_index(domains_file, out_dir, title, workers=workers, force=force,
+                      echo=lambda m: click.echo(m, err=True))
+    except RuntimeError as e:
+        raise click.ClickException(str(e))
+    click.echo(f"\n{title}: measured {s['measured']} of {s['total']} domains")
+    click.echo(f"  Hybrid PQC key exchange: {s['pq_kex_supported']} ({s['pq_kex_supported_pct']}%)")
+    click.echo(f"  TLS 1.3: {s['tls13']} ({s['tls13_pct']}%)   cert keys: {s['cert_algorithms']}")
+    click.echo(f"\nResults in {out_dir}/ (results.csv, summary.md, summary.json)")
+
+
 if __name__ == "__main__":
     main()

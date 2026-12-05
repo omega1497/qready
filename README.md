@@ -22,7 +22,20 @@ qready scan . --exclude-tests --fail-on broken        # CI gate
 ANTHROPIC_API_KEY=... qready scan . --ai --no-paths   # AI migration plan (summary only)
 ```
 
-Output in `qready-report/`:
+### Survey many domains (e.g. a "Quantum Readiness Index")
+
+```bash
+qready index examples/dax40_domains.csv --title "Quantum Readiness Index: DAX 40" --out dax40-index
+```
+
+For each domain it does one normal TLS handshake (protocol, cipher, certificate) and one minimal ClientHello that
+offers **only** the hybrid post-quantum group X25519MLKEM768, to see whether the server supports it.
+Passive and public: no content is requested. Writes `results.csv`, `summary.md` and `summary.json`.
+
+> Run TLS checks from a normal network. Corporate TLS-inspection proxies (Zscaler, Netskope, ...) replace
+> certificates; qready detects this and refuses to report wrong results.
+
+Output of `qready scan` in `qready-report/`:
 
 | File | What |
 |---|---|
@@ -53,7 +66,7 @@ pip install -e ".[dev]" && pytest -q
 
 - Regex-based detection: also matches comments/docs; misses indirect usage. Next step: AST/data-flow analysis
   or plug in PQCA CBOMkit / sonar-cryptography as additional engines.
-- TLS check sees protocol, cipher and certificate, but not the key-exchange group (Python `ssl` limitation).
+- TLS check measures *support* for hybrid X25519MLKEM768, not what every client negotiates.
 - No binary/container scanning yet (CBOMkit-theia can be integrated).
 
 ## Roadmap to paid product
