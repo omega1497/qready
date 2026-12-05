@@ -63,6 +63,8 @@ In the generated `fly.toml`, make sure `internal_port = 8000` and add an HTTP he
 
 ## Deploy on Render
 
+One click: [Deploy to Render](https://render.com/deploy?repo=https://github.com/omega1497/qready) uses `render.yaml` (free instance, Frankfurt, `QREADY_TRUST_PROXY=1`, health check on `/healthz`). Manual steps:
+
 1. New > Web Service > connect the GitHub repository.
 2. Runtime: Docker. Dockerfile path: `web/Dockerfile`. Docker build context: `.` (repository root).
 3. Environment: `QREADY_TRUST_PROXY=1`. Render sets `PORT` itself; the image honours it.
