@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qready – quantum readiness scanner for NIS2 and the PQC migration</title>
+<meta name="description" content="qready finds quantum-vulnerable cryptography (RSA, ECC, DH) in code, configuration, keys, certificates, dependencies and TLS. Open source, runs locally, produces a CycloneDX CBOM.">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="de" href="index.html">
+<link rel="alternate" hreflang="en" href="en.html">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="en.html">q<span>ready</span></a>
+    <nav class="site" aria-label="Main navigation">
+      <ul>
+        <li><a href="#features">What it does</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#check">Free check</a></li>
+        <li><a href="#index">Index</a></li>
+        <li><a href="https://github.com/omega1497/qready">GitHub</a></li>
+        <li><a href="index.html" hreflang="de" lang="de">Deutsch</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Do you know where your quantum-vulnerable cryptography is?</h1>
+      <p class="lead">NIS2 requires state-of-the-art security. The EU roadmap and Germany's BSI expect high-risk systems to be quantum-safe by the end of 2030, and the rest largely by 2035. Every roadmap starts with the same step: an inventory of your cryptography.</p>
+      <div class="cta">
+        <a class="btn primary" href="#check">Request a free domain check</a>
+        <a class="btn secondary" href="https://github.com/omega1497/qready">Source code on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="risk">
+    <div class="wrap">
+      <h2 id="risk">What this is about – without the hype</h2>
+      <p>RSA-2048 is <strong>not</strong> broken today. The risk is <strong>"store now, decrypt later"</strong>: attackers can record encrypted traffic today and decrypt it once a large enough quantum computer exists. Anything that must stay confidential for years is therefore already affected.</p>
+      <div class="facts">
+        <div class="fact"><strong>NIS2</strong>In force in Germany since December 2025; management is liable for appropriate security measures.</div>
+        <div class="fact"><strong>End of 2030</strong>High-risk systems quantum-safe (EU roadmap, BSI).</div>
+        <div class="fact"><strong>By 2035</strong>Most remaining systems migrated.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <h2 id="features-h">What qready does</h2>
+      <p>qready is an open-source scanner that finds quantum-vulnerable (RSA, ECC, DH, DSA) and already-broken algorithms (MD5, SHA-1, DES, RC4) and turns them into a prioritised migration plan.</p>
+      <ul class="grid">
+        <li><h3>Code and configuration</h3><p>Source code, config files, JWT algorithms, SSH settings.</p></li>
+        <li><h3>Keys and certificates</h3><p>Key type, key size, signature hash – including private keys committed by mistake.</p></li>
+        <li><h3>Dependencies</h3><p>Crypto libraries used in your projects.</p></li>
+        <li><h3>TLS endpoints</h3><p>Protocol, cipher, certificate and support for hybrid post-quantum key exchange (X25519MLKEM768).</p></li>
+        <li><h3>CycloneDX CBOM</h3><p>A standard Cryptography Bill of Materials (CycloneDX 1.6), e.g. for Dependency-Track.</p></li>
+        <li><h3>Local and open</h3><p>Runs entirely on your machine. Your code never leaves it. Licence: Apache-2.0.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="install" class="alt" aria-labelledby="install-h">
+    <div class="wrap">
+      <h2 id="install-h">Install</h2>
+      <p>Requires Python 3.9 or newer.</p>
+<pre><code>pip install git+https://github.com/omega1497/qready
+qready scan path/to/repo --tls example.com</code></pre>
+      <p>Output in <code>qready-report/</code>: HTML and Markdown report with readiness score, migration plan, <code>cbom.json</code> and <code>findings.json</code>.</p>
+    </div>
+  </section>
+
+  <section id="check" aria-labelledby="check-h">
+    <div class="wrap">
+      <h2 id="check-h">Free quantum readiness check for your domain</h2>
+      <p>Want to know where your public website stands without installing anything? We check your domain and send you the result by email.</p>
+      <ol class="steps">
+        <li>Click the button. Your email client opens a prefilled message.</li>
+        <li>Replace <code>&lt;Domain&gt;</code> in the subject and body with your domain.</li>
+        <li>The message contains the statement: "I am authorised to have this domain checked and I agree to be contacted by email." Only send it if that is true.</li>
+      </ol>
+      <p><a class="btn primary" href="mailto:MustafaTouqir@infovistasolutions.com?subject=Quantum%20Readiness%20Check%3A%20%3CDomain%3E&amp;body=Hello%2C%0D%0A%0D%0Aplease%20run%20a%20passive%20quantum-readiness%20check%20on%20the%20following%20domain%3A%0D%0A%0D%0ADomain%3A%20%3CDomain%3E%0D%0ACompany%3A%20%0D%0AName%3A%20%0D%0A%0D%0AI%20am%20authorised%20to%20have%20this%20domain%20checked%20and%20I%20agree%20to%20be%20contacted%20by%20email.%0D%0A%0D%0AKind%20regards%0D%0A">Request the check by email</a></p>
+      <div class="note">
+        <h3>What is checked</h3>
+        <p>Passive only: one normal TLS handshake, as a browser would do (protocol, cipher, certificate), and one single request asking whether the server offers hybrid post-quantum key exchange. No content is fetched, no logins are attempted, no vulnerabilities are exploited.</p>
+        <p class="muted">If the button does not work, write to <a href="mailto:MustafaTouqir@infovistasolutions.com">MustafaTouqir@infovistasolutions.com</a> with the subject "Quantum Readiness Check: your domain".</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="index" class="alt" aria-labelledby="index-h">
+    <div class="wrap">
+      <h2 id="index-h">Quantum Readiness Index</h2>
+      <p>We are measuring how far public websites in Germany have come with post-quantum cryptography, using the same passive method as the free check. Results will be published here soon.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h2>Contact</h2>
+        <p><a href="mailto:MustafaTouqir@infovistasolutions.com">MustafaTouqir@infovistasolutions.com</a><br>
+        <a href="https://github.com/omega1497/qready">github.com/omega1497/qready</a></p>
+        <p>qready is open source under the Apache-2.0 licence.</p>
+      </div>
+      <div id="imprint">
+        <h2>Imprint (Impressum)</h2>
+        <p>Information pursuant to § 5 DDG (German Digital Services Act)</p>
+        <address>
+          <span class="placeholder">[NAME]</span><br>
+          <span class="placeholder">[ANSCHRIFT]</span><br>
+          Email: <a href="mailto:MustafaTouqir@infovistasolutions.com">MustafaTouqir@infovistasolutions.com</a>
+        </address>
+        <p>Responsible for content pursuant to § 18(2) MStV: <span class="placeholder">[NAME]</span>, <span class="placeholder">[ANSCHRIFT]</span></p>
+      </div>
+      <div id="privacy">
+        <h2>Privacy</h2>
+        <p>This website sets no cookies, uses no tracking or analytics, and loads no external fonts or scripts.</p>
+        <p>It is hosted on GitHub Pages (GitHub Inc., USA). When you visit, GitHub processes technically necessary data such as your IP address; see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p>
+        <p>If you email us, we use your details only to handle your request and to contact you as you agreed. Controller: <span class="placeholder">[NAME]</span>, <span class="placeholder">[ANSCHRIFT]</span>.</p>
+        <p class="muted">The German version of this page is authoritative.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

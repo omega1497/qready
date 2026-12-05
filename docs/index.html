@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qready – Quantum-Readiness-Scanner für NIS2 und die PQC-Migration</title>
+<meta name="description" content="qready findet quantenverwundbare Kryptografie (RSA, ECC, DH) in Code, Konfiguration, Schlüsseln, Zertifikaten, Abhängigkeiten und TLS. Open Source, läuft lokal, erzeugt eine CycloneDX-CBOM.">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="de" href="index.html">
+<link rel="alternate" hreflang="en" href="en.html">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">q<span>ready</span></a>
+    <nav class="site" aria-label="Hauptnavigation">
+      <ul>
+        <li><a href="#funktion">Funktion</a></li>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#check">Kostenloser Check</a></li>
+        <li><a href="#index">Index</a></li>
+        <li><a href="https://github.com/omega1497/qready">GitHub</a></li>
+        <li><a href="en.html" hreflang="en" lang="en">English</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="inhalt">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Wissen Sie, wo Ihre quantenverwundbare Kryptografie steckt?</h1>
+      <p class="lead">NIS2 verlangt Sicherheit nach dem Stand der Technik. EU-Fahrplan und BSI erwarten, dass Systeme mit hohem Risiko bis Ende 2030 quantensicher sind, der Rest weitgehend bis 2035. Der erste Schritt ist immer derselbe: eine Bestandsaufnahme Ihrer Kryptografie.</p>
+      <div class="cta">
+        <a class="btn primary" href="#check">Kostenlosen Domain-Check anfragen</a>
+        <a class="btn secondary" href="https://github.com/omega1497/qready">Quellcode auf GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" aria-labelledby="risiko">
+    <div class="wrap">
+      <h2 id="risiko">Worum es geht – ohne Panik</h2>
+      <p>RSA-2048 ist heute <strong>nicht</strong> gebrochen. Das Risiko heißt <strong>„Store now, decrypt later“</strong>: Angreifer können verschlüsselten Datenverkehr schon jetzt mitschneiden und ihn entschlüsseln, sobald ein ausreichend großer Quantencomputer existiert. Was über Jahre vertraulich bleiben muss, ist deshalb schon heute betroffen.</p>
+      <div class="facts">
+        <div class="fact"><strong>NIS2</strong>In Deutschland seit Dezember 2025 in Kraft; die Geschäftsleitung haftet für angemessene Sicherheitsmaßnahmen.</div>
+        <div class="fact"><strong>Ende 2030</strong>Systeme mit hohem Risiko quantensicher (EU-Fahrplan, BSI).</div>
+        <div class="fact"><strong>bis 2035</strong>Weitgehende Umstellung der übrigen Systeme.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="funktion" aria-labelledby="funktion-h">
+    <div class="wrap">
+      <h2 id="funktion-h">Was qready macht</h2>
+      <p>qready ist ein Open-Source-Scanner, der quantenverwundbare (RSA, ECC, DH, DSA) und bereits unsichere Verfahren (MD5, SHA-1, DES, RC4) findet und daraus einen priorisierten Migrationsplan erstellt.</p>
+      <ul class="grid">
+        <li><h3>Code und Konfiguration</h3><p>Quellcode, Konfigurationsdateien, JWT-Algorithmen, SSH-Einstellungen.</p></li>
+        <li><h3>Schlüssel und Zertifikate</h3><p>Schlüsseltyp, Schlüssellänge, Signatur-Hash – inklusive versehentlich eingecheckter privater Schlüssel.</p></li>
+        <li><h3>Abhängigkeiten</h3><p>Krypto-Bibliotheken in Ihren Projekten.</p></li>
+        <li><h3>TLS-Endpunkte</h3><p>Protokoll, Cipher, Zertifikat und Unterstützung für hybriden Post-Quanten-Schlüsselaustausch (X25519MLKEM768).</p></li>
+        <li><h3>CycloneDX-CBOM</h3><p>Standardisierte Cryptography Bill of Materials (CycloneDX 1.6), z.&nbsp;B. für Dependency-Track.</p></li>
+        <li><h3>Lokal und offen</h3><p>Läuft vollständig auf Ihrem Rechner. Ihr Code verlässt das Haus nicht. Lizenz: Apache-2.0.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="installation" class="alt" aria-labelledby="installation-h">
+    <div class="wrap">
+      <h2 id="installation-h">Installation</h2>
+      <p>Voraussetzung: Python 3.9 oder neuer.</p>
+<pre><code>pip install git+https://github.com/omega1497/qready
+qready scan path/to/repo --tls example.com</code></pre>
+      <p>Ergebnis im Ordner <code>qready-report/</code>: HTML- und Markdown-Bericht mit Readiness-Score, Migrationsplan, <code>cbom.json</code> und <code>findings.json</code>.</p>
+    </div>
+  </section>
+
+  <section id="check" aria-labelledby="check-h">
+    <div class="wrap">
+      <h2 id="check-h">Kostenloser Quantum-Readiness-Check für Ihre Domain</h2>
+      <p>Sie möchten ohne Installation wissen, wo Ihre öffentliche Website steht? Wir prüfen Ihre Domain und schicken Ihnen das Ergebnis per E-Mail.</p>
+      <ol class="steps">
+        <li>Klicken Sie auf den Button. Ihr E-Mail-Programm öffnet eine vorausgefüllte Nachricht.</li>
+        <li>Ersetzen Sie <code>&lt;Domain&gt;</code> im Betreff und im Text durch Ihre Domain.</li>
+        <li>Die Nachricht enthält die Bestätigung: „Ich bin berechtigt, diese Domain prüfen zu lassen, und bin einverstanden, per E-Mail kontaktiert zu werden.“ Senden Sie sie nur ab, wenn das zutrifft.</li>
+      </ol>
+      <p><a class="btn primary" href="mailto:MustafaTouqir@infovistasolutions.com?subject=Quantum-Readiness-Check%3A%20%3CDomain%3E&amp;body=Guten%20Tag%2C%0D%0A%0D%0Abitte%20pr%C3%BCfen%20Sie%20die%20folgende%20Domain%20passiv%20auf%20Quantum-Readiness%3A%0D%0A%0D%0ADomain%3A%20%3CDomain%3E%0D%0AUnternehmen%3A%20%0D%0AName%3A%20%0D%0A%0D%0AIch%20bin%20berechtigt%2C%20diese%20Domain%20pr%C3%BCfen%20zu%20lassen%2C%20und%20bin%20einverstanden%2C%20per%20E-Mail%20kontaktiert%20zu%20werden.%0D%0A%0D%0AMit%20freundlichen%20Gr%C3%BC%C3%9Fen%0D%0A">Check per E-Mail anfragen</a></p>
+      <div class="note">
+        <h3>Was geprüft wird</h3>
+        <p>Nur passiv: ein normaler TLS-Verbindungsaufbau wie durch einen Browser (Protokoll, Cipher, Zertifikat) und eine einzelne Anfrage, ob der Server hybriden Post-Quanten-Schlüsselaustausch anbietet. Es werden keine Inhalte abgerufen, keine Logins versucht und keine Schwachstellen ausgenutzt.</p>
+        <p class="muted">Funktioniert der Button nicht, schreiben Sie an <a href="mailto:MustafaTouqir@infovistasolutions.com">MustafaTouqir@infovistasolutions.com</a> mit Betreff „Quantum-Readiness-Check: Ihre Domain“.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="index" class="alt" aria-labelledby="index-h">
+    <div class="wrap">
+      <h2 id="index-h">Quantum Readiness Index</h2>
+      <p>Wir messen, wie weit öffentliche Websites in Deutschland bei Post-Quanten-Kryptografie sind – mit derselben passiven Methode wie im kostenlosen Check. Die Ergebnisse werden in Kürze hier veröffentlicht.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h2>Kontakt</h2>
+        <p><a href="mailto:MustafaTouqir@infovistasolutions.com">MustafaTouqir@infovistasolutions.com</a><br>
+        <a href="https://github.com/omega1497/qready">github.com/omega1497/qready</a></p>
+        <p>qready ist Open Source unter der Apache-2.0-Lizenz.</p>
+      </div>
+      <div id="impressum">
+        <h2>Impressum</h2>
+        <p>Angaben gemäß § 5 DDG</p>
+        <address>
+          <span class="placeholder">[NAME]</span><br>
+          <span class="placeholder">[ANSCHRIFT]</span><br>
+          E-Mail: <a href="mailto:MustafaTouqir@infovistasolutions.com">MustafaTouqir@infovistasolutions.com</a>
+        </address>
+        <p>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: <span class="placeholder">[NAME]</span>, <span class="placeholder">[ANSCHRIFT]</span></p>
+      </div>
+      <div id="datenschutz">
+        <h2>Datenschutz</h2>
+        <p>Diese Website setzt keine Cookies, verwendet kein Tracking, keine Analyse-Tools und lädt keine externen Schriften oder Skripte.</p>
+        <p>Gehostet wird sie bei GitHub Pages (GitHub Inc., USA). GitHub verarbeitet beim Aufruf technisch notwendige Daten wie Ihre IP-Adresse; Details in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
+        <p>Wenn Sie uns per E-Mail schreiben, verwenden wir Ihre Angaben nur zur Bearbeitung Ihrer Anfrage und zur Kontaktaufnahme, der Sie zugestimmt haben. Verantwortlich: <span class="placeholder">[NAME]</span>, <span class="placeholder">[ANSCHRIFT]</span>.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

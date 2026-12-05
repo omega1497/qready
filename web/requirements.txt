@@ -1,0 +1,3 @@
+# Web checker only. The core qready package is installed from the repository (see Dockerfile).
+fastapi>=0.110
+uvicorn>=0.29

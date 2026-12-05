@@ -14,6 +14,7 @@ dependencies = ["cryptography>=42", "click>=8"]
 [project.optional-dependencies]
 ai = ["anthropic>=0.40"]
 dev = ["pytest>=8"]
+web = ["fastapi>=0.110", "uvicorn>=0.29"]
 
 [project.scripts]
 qready = "qready.cli:main"
