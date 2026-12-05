@@ -7,7 +7,7 @@ name = "qready"
 version = "0.1.0"
 description = "Find quantum-vulnerable cryptography in code, keys, certificates and TLS endpoints; export a CycloneDX CBOM and a migration plan."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 license = { text = "Apache-2.0" }
 dependencies = ["cryptography>=42", "click>=8"]
 
