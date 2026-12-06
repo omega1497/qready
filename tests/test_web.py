@@ -52,6 +52,14 @@ def test_form_page(client):
     assert r.headers["cache-control"] == "no-store"
 
 
+def test_klarnis_branding(client):
+    r = client.get("/")
+    assert "<title>Quantum-Readiness-Check – Domain-Check von Klarnis</title>" in r.text
+    assert "</svg>Klarnis</a>" in r.text
+    assert "Erstellt mit" in r.text and "qready</a>, dem Open-Source-Scanner von Klarnis" in r.text
+    assert f'href="{webapp.SITE}/#impressum"' in r.text
+
+
 def test_check_supported(client):
     r = post(client, "https://Example.com/some/path")
     assert r.status_code == 200

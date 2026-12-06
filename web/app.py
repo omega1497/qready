@@ -1,4 +1,6 @@
-"""Optional web front end for a single-domain quantum readiness check.
+"""Domain-Check von Klarnis: optional web front end for a single-domain quantum readiness check.
+
+Built on qready, the open-source scanner by Klarnis.
 
 Run locally:   uvicorn web.app:app --port 8000      (from the repository root)
 
@@ -35,7 +37,7 @@ MAX_CONCURRENT = int(os.environ.get("QREADY_MAX_CONCURRENT", "4"))
 TRUST_PROXY = os.environ.get("QREADY_TRUST_PROXY", "0") == "1"
 MAX_BODY = 2048
 
-app = FastAPI(title="qready check", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Domain-Check von Klarnis", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 # ---------------------------------------------------------------- domain validation (SSRF guard)
@@ -258,11 +260,17 @@ SECURITY_HEADERS = {
     "Cache-Control": "no-store",
 }
 
+# Website that hosts Impressum/Datenschutz and the "Demo anfragen" target. Brand switch: set
+# QREADY_SITE_URL=https://klarnis.de once that domain is live; nothing else in this file needs to change.
 SITE = os.environ.get("QREADY_SITE_URL", "https://omega1497.github.io/qready").rstrip("/")
+BRAND = "Klarnis"
+SCANNER_URL = "https://github.com/omega1497/qready"
 
+# Klarnis mark: a check inside a shield, same palette as the website.
 MARK = ('<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" '
-        'fill="#0b5563"/><circle cx="14.5" cy="14.5" r="7" fill="none" stroke="#fff" stroke-width="3"/>'
-        '<path d="M19.5 19.5 25 25" stroke="#f2c230" stroke-width="3.5" stroke-linecap="round"/></svg>')
+        'fill="#0b5563"/><path d="M16 5.5 24.5 8.6v6.7c0 5.2-3.5 9.2-8.5 11.2-5-2-8.5-6-8.5-11.2V8.6z" fill="none" '
+        'stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="m11.8 15.9 3 3 5.6-6.3" fill="none" '
+        'stroke="#f2c230" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 ICON = {
     "ok": '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     "bad": '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -275,22 +283,22 @@ def icon(name: str) -> str:
             f'stroke-linejoin="round" aria-hidden="true" focusable="false">{ICON[name]}</svg>')
 
 
-HEADER = (f'<header class="top"><div class="wrap"><a class="brand" href="{SITE}/">{MARK}qready</a>'
-          f'<a class="top-link" href="{SITE}/">Krypto-Inventur nach BSI TR-02102</a></div></header>')
+HEADER = (f'<header class="top"><div class="wrap"><a class="brand" href="{SITE}/">{MARK}{BRAND}</a>'
+          f'<a class="top-link" href="{SITE}/">Klarheit über Ihre NIS2-Sicherheit</a></div></header>')
 
 FOOTER = ('<div class="wrap"><p>Passive Prüfung: ein normaler TLS-Verbindungsaufbau und eine Anfrage, ob hybrider '
           'Post-Quanten-Schlüsselaustausch angeboten wird. Keine Inhalte, keine Logins. Ergebnisse werden nicht '
-          'gespeichert. Erstellt mit <a href="https://github.com/omega1497/qready">qready</a> (Open Source).</p>'
+          f'gespeichert. Erstellt mit <a href="{SCANNER_URL}">qready</a>, dem Open-Source-Scanner von {BRAND}.</p>'
           f'<ul><li><a href="{SITE}/#impressum">Impressum</a></li>'
           f'<li><a href="{SITE}/#datenschutz">Datenschutz</a></li>'
-          f'<li><a href="{SITE}/">Krypto-Inventur nach BSI TR-02102</a></li></ul></div>')
+          f'<li><a href="{SITE}/">{BRAND} – Krypto-Inventur nach BSI TR-02102</a></li></ul></div>')
 
 
 def page(title: str, body: str, status: int = 200) -> HTMLResponse:
     doc = (f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">'
            f'<meta name="viewport" content="width=device-width, initial-scale=1">'
            f'<meta name="theme-color" content="#083f4a">'
-           f'<title>{html.escape(title)} – qready</title><style>{CSS}</style></head><body>{HEADER}<main>{body}</main>'
+           f'<title>{html.escape(title)} – Domain-Check von {BRAND}</title><style>{CSS}</style></head><body>{HEADER}<main>{body}</main>'
            f'<footer>{FOOTER}</footer></body></html>')
     return HTMLResponse(doc, status_code=status, headers=SECURITY_HEADERS)
 
@@ -416,7 +424,7 @@ def result_page(domain: str, r: dict) -> str:
 <p>RSA und ECC sind heute nicht gebrochen. Für NIS2 und die Fristen von EU und BSI (hohes Risiko bis Ende 2030,
 der Rest weitgehend bis 2035) brauchen Sie aber eine Übersicht, wo überall solche Verfahren eingesetzt werden –
 nicht nur auf der Website, sondern auch in Code, Schlüsseln, Zertifikaten und Abhängigkeiten. Das prüft
-<a href="https://github.com/omega1497/qready">qready</a> lokal auf Ihren Systemen.</p>
+<a href="{SCANNER_URL}">qready</a>, der Open-Source-Scanner von {BRAND}, lokal auf Ihren Systemen.</p>
 <div class="actions">{AGAIN}</div>
 </section>
 {NEXT_STEP}

@@ -1,4 +1,6 @@
-# qready web checker (optional)
+# Domain-Check von Klarnis: qready web checker (optional)
+
+Built on qready, the open-source scanner by Klarnis.
 
 A tiny FastAPI app that runs the same passive check as `qready index` for **one** domain and shows the result
 in plain German: hybrid post-quantum key exchange (X25519MLKEM768) yes/no, TLS version, certificate type.
@@ -32,6 +34,7 @@ Not deployed by default. The static landing page in `docs/` works without it.
 | `QREADY_SOCKET_TIMEOUT` | `6` | seconds per connect/read |
 | `QREADY_TOTAL_TIMEOUT` | `25` | seconds for the whole check |
 | `QREADY_MAX_CONCURRENT` | `4` | concurrent checks across all users |
+| `QREADY_SITE_URL` | `https://omega1497.github.io/qready` | website for the header link, Impressum, Datenschutz and "Demo anfragen" (later `https://klarnis.de`) |
 | `QREADY_TRUST_PROXY` | `0` | set `1` behind Fly.io/Render so the client IP comes from `Fly-Client-IP` / `X-Forwarded-For` |
 | `PORT` | `8000` | listen port (Docker image) |
 

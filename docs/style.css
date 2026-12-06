@@ -1,4 +1,4 @@
-/* qready landing page. Self-contained: no web fonts, no scripts, no external requests. */
+/* Klarnis website (qready, the open-source scanner by Klarnis). Self-contained: no web fonts, no scripts, no external requests. */
 :root {
   --ink: #0f2a33;          /* petrol ink: text */
   --ink-soft: #3d5660;     /* secondary text, 7:1 on paper */
@@ -80,7 +80,7 @@ p code, li code, dd code { background: var(--fog); padding: 0.1em 0.35em; border
 /* ---------------------------------------------------------------- header */
 header.site { background: var(--paper); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
 header.site .wrap { display: flex; align-items: center; gap: 1.5rem; min-height: 4rem; }
-.brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--ink); text-decoration: none; font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.03em; }
+.brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--ink); text-decoration: none; font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.02em; }
 .brand svg { width: 1.6rem; height: 1.6rem; flex: none; }
 nav.site { margin-left: auto; }
 nav.site ul { list-style: none; display: flex; align-items: center; gap: 0.25rem 1.4rem; margin: 0; padding: 0; font-size: 0.95rem; }
@@ -130,6 +130,7 @@ section.fog { background: var(--fog); }
   margin: 0 0 1.5rem;
 }
 .hero h1 span { display: block; }
+.hero .eyebrow { margin: 0 0 1rem; color: var(--signal); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.02em; }
 .hero .lead { color: #c9dcdf; font-size: clamp(1.1rem, 1.6vw, 1.28rem); max-width: 36rem; }
 .hero .lead strong { color: #fff; font-weight: 650; }
 .hero .note { color: #a6c0c5; font-size: 0.9rem; margin: 1rem 0 0; }

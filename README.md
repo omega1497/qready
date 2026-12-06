@@ -1,5 +1,7 @@
 # qready: Quantum Readiness Scanner
 
+qready is the open-source scanner by Klarnis (klarnis.de, coming soon).
+
 Find quantum-vulnerable cryptography (RSA, ECC, DH, DSA) and already-broken crypto (MD5, SHA-1, DES, RC4) in your
 **source code, config files, keys, certificates, dependencies and live TLS endpoints**. Get a prioritised
 migration plan and a standard **CycloneDX 1.6 CBOM** (Cryptography Bill of Materials).
