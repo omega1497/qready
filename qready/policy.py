@@ -670,7 +670,9 @@ def _esc(s: str) -> str:
     return str(s).replace("|", "\\|").replace("\n", " ")
 
 
-def policy_markdown_de(summary: dict, assessments: list[dict], target: str, max_locations: int = 3) -> str:
+def policy_markdown_de(summary: dict, assessments: list[dict], target: str, max_locations: int = 3,
+                       plan: dict | None = None) -> str:
+    """German Markdown section. With ``plan`` (fixplan.build_plan) the Maßnahmenplan is appended."""
     c = summary["counts"]
     lines = [
         "## BSI TR-02102 Bewertung",
@@ -722,5 +724,8 @@ def policy_markdown_de(summary: dict, assessments: list[dict], target: str, max_
     if summary.get("unverified"):
         lines += ["", f"_{summary['unverified']} Bewertung(en) stützen sich auf Sekundärquellen oder eine "
                       "nicht ausdrücklich in der TR genannte Einordnung („nicht verifiziert“)._"]
+    if plan is not None:
+        from .fixplan import plan_markdown_de
+        lines += ["", plan_markdown_de(plan, heading="###")]
     lines += ["", f"> {DISCLAIMER_DE}", ""]
     return "\n".join(lines)

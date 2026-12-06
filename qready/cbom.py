@@ -10,9 +10,31 @@ from .models import Finding
 QUANTUM_LEVEL = {"broken": 0, "quantum-vulnerable": 0, "weakened": 1, "quantum-safe": 3}
 
 
-def to_cbom(findings: list[Finding], target: str) -> dict:
+_TIER_ORDER = "ABC"
+
+
+def _merge_fix(comp: dict, fix: dict) -> None:
+    """Add/merge qready:tier (most effortful tier wins) and qready:frist (most urgent wins) properties."""
+    from .fixplan import frist_rank
+    props = {p["name"]: p for p in comp["properties"]}
+    t = props.get("qready:tier")
+    if t is None:
+        comp["properties"].append({"name": "qready:tier", "value": fix["tier"]})
+    elif _TIER_ORDER.index(fix["tier"]) > _TIER_ORDER.index(t["value"]):
+        t["value"] = fix["tier"]
+    fr = props.get("qready:frist")
+    if fr is None:
+        comp["properties"].append({"name": "qready:frist", "value": fix["frist"]})
+    elif frist_rank(fix["frist"]) < frist_rank(fr["value"]):
+        fr["value"] = fix["frist"]
+
+
+def to_cbom(findings: list[Finding], target: str, plan: dict | None = None) -> dict:
+    """CycloneDX 1.6 CBOM. With ``plan`` (fixplan.build_plan over the same findings, same order) components get
+    qready:tier and qready:frist properties."""
     components: dict[str, dict] = {}
-    for f in findings:
+    per_finding = (plan or {}).get("per_finding") or []
+    for idx, f in enumerate(findings):
         if f.source == "dependency" or f.primitive == "protocol":
             continue
         is_cert = f.source in ("certificate",) or (f.source == "tls" and "subject" in f.extra)
@@ -40,6 +62,9 @@ def to_cbom(findings: list[Finding], target: str) -> dict:
                 "evidence": {"occurrences": []},
             }
             components[ref] = comp
+        fix = per_finding[idx] if idx < len(per_finding) else None
+        if fix and not f.is_test:
+            _merge_fix(comp, fix)
         occ = {"location": f.location}
         if f.line:
             occ["line"] = f.line

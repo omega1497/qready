@@ -53,8 +53,13 @@ def _group(assessments: list[dict]) -> list[dict]:
                                                   g["test_only"], -len(g["locations"]), g["algorithm"].lower()))
 
 
-def to_html_de(target: str, scan_summary: dict, psum: dict, assessments: list[dict]) -> str:
+def to_html_de(target: str, scan_summary: dict, psum: dict, assessments: list[dict],
+               plan: dict | None = None) -> str:
+    """German BSI report. ``plan`` comes from fixplan.build_plan; if omitted it is derived from the assessments."""
+    from .fixplan import build_plan, plan_html_de
     e = html.escape
+    if plan is None:
+        plan = build_plan(assessments)
     today = dt.date.today().strftime("%d.%m.%Y")
     counts = psum.get("counts", {})
     groups = _group(assessments)
@@ -115,7 +120,9 @@ th {{ background:#f9fafb; font-weight:600; }} tr {{ page-break-inside:avoid; }}
 .timeline {{ display:flex; gap:0; margin:8px 0 4px; font-size:9pt; }}
 .timeline div {{ flex:1; padding:6px 8px; border-top:4px solid; }}
 .disc {{ color:#667085; font-size:8.5pt; margin-top:22px; }}
-@media print {{ body {{ padding:0; }} h2 {{ page-break-after:avoid; }} }}
+h3 {{ font-size:11pt; margin:16px 0 6px; }} ul.tiers {{ font-size:9pt; padding-left:18px; margin:8px 0; }}
+table.plan td.owner {{ min-width:80px; border-left:1px dashed #d0d5dd; }}
+@media print {{ body {{ padding:0; }} h2, h3 {{ page-break-after:avoid; }} }}
 </style></head><body>
 <h1>Krypto-Bestandsaufnahme und BSI-TR-02102-Bewertung</h1>
 <div class="sub">{e(target)} · Stand {today} · erstellt mit qready</div>
@@ -136,6 +143,8 @@ th {{ background:#f9fafb; font-weight:600; }} tr {{ page-break-inside:avoid; }}
 <h2>Alle bewerteten Verfahren</h2>
 <table><tr><th>Verfahren</th><th>Bewertung</th><th>Frist</th><th>Fundstellen</th><th>Quelle</th></tr>{all_rows}</table>
 {"<p class='ref'>¹ Bewertung nicht unmittelbar aus dem Text der TR-02102 belegt; fachlich prüfen.</p>" if unverified else ""}
+
+{plan_html_de(plan)}
 
 <h2>Methode und Grenzen</h2>
 <p>qready durchsucht Quellcode, Konfigurationsdateien, Schlüssel, Zertifikate und Abhängigkeiten nach kryptografischen

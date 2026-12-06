@@ -67,6 +67,27 @@ Rates every finding against BSI TR-02102-1/-2/-4 (version 2026-01): not recommen
 (classical key agreement), until end of 2035 (classical signatures), hybrid only, or recommended, each with chapter and page.
 Writes a German summary to `bsi-report.md`. Automated technical assessment, not a certification or legal advice.
 
+## Maßnahmenplan / `qready plan`
+
+```bash
+qready plan path/to/repo --tls example.com --ssh host.example.com --out plan
+# optional version gates: --openssl-version 3.5.1 (from `nginx -V`), --openssh-version 9.9p1 (from `ssh -V`)
+```
+
+Turns every finding into a German remediation plan (`fix-plan.md`, `fix-plan.json`), aligned with BSI TR-02102.
+Each item gets a tier, a concrete action (*Maßnahme*), a verification step (*Prüfung*), the BSI reference and
+deadline from the policy assessment, and an empty owner field (*Verantwortlich*) for the customer:
+
+- **Tier A – sicher automatisierbar:** additive, reversible, version-gated config changes that keep the classical
+  fallback, e.g. `ssl_ecdh_curve ?X25519MLKEM768/X25519:prime256v1;` (only with OpenSSL ≥ 3.5) or prepending
+  `mlkem768x25519-sha256` to sshd `KexAlgorithms` (OpenSSH ≥ 9.9), or `usedforsecurity=False` for non-security MD5.
+- **Tier B – Patch mit Prüfung:** upgrades, removing weak algorithms, hash swaps, live endpoints without hybrid key exchange.
+- **Tier C – Planung/Beratung:** RSA/ECC in application code, JWT, certificates/PKI, password hashing, re-encrypting data.
+
+`qready scan --policy bsi` adds the same *Maßnahmenplan* section to `bsi-report.html`/`bsi-report.md`, and the
+CycloneDX CBOM carries `qready:tier` and `qready:frist` properties. This phase only plans: qready never modifies
+scanned files.
+
 ## Demo
 
 `examples/demo-mittelstand` is a deliberately flawed sample project (fictional "Musterfirma GmbH"):

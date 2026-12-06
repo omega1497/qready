@@ -21,21 +21,8 @@ def main():
     """qready - find quantum-vulnerable cryptography and plan the migration."""
 
 
-@main.command()
-@click.argument("path", type=click.Path(exists=True), required=False)
-@click.option("--tls", "tls_targets", multiple=True, help="host[:port] to check live TLS (repeatable)")
-@click.option("--ssh", "ssh_targets", multiple=True, help="host[:port] to check a live SSH server (repeatable)")
-@click.option("--out", "out_dir", type=click.Path(), default="qready-report", show_default=True)
-@click.option("--include-tests/--exclude-tests", default=True, show_default=True,
-              help="Include findings in test/example code (they get low priority).")
-@click.option("--ai", "use_ai", is_flag=True, help="Generate an AI migration plan (needs ANTHROPIC_API_KEY).")
-@click.option("--no-paths", is_flag=True, help="With --ai: do not send file paths to the AI.")
-@click.option("--policy", type=click.Choice(["none", "bsi"]), default="none", show_default=True,
-              help="Assess findings against a policy (bsi = BSI TR-02102, German summary in bsi-report.md).")
-@click.option("--fail-on", type=click.Choice(["none", "broken", "quantum-vulnerable"]), default="none",
-              show_default=True, help="Exit code 1 if such findings exist outside tests (for CI).")
-def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_paths, policy, fail_on):
-    """Scan PATH (repo or folder) and/or live TLS endpoints."""
+def _collect(path, tls_targets, ssh_targets, include_tests):
+    """Shared scan pipeline for `scan` and `plan`: returns (findings, target label)."""
     if not path and not tls_targets and not ssh_targets:
         raise click.UsageError("Give a PATH and/or at least one --tls or --ssh host")
     findings = []
@@ -57,10 +44,40 @@ def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_path
         target_parts.append(host)
     if not include_tests:
         findings = [f for f in findings if not f.is_test]
-    target = " + ".join(target_parts)
+    return findings, " + ".join(target_parts)
+
+
+def _write_plan(out: Path, plan: dict, target: str) -> None:
+    from .fixplan import fix_plan_markdown, plan_to_json
+    (out / "fix-plan.json").write_text(json.dumps(plan_to_json(plan, target), indent=2, ensure_ascii=False),
+                                       encoding="utf-8")
+    (out / "fix-plan.md").write_text(fix_plan_markdown(plan, target), encoding="utf-8")
+
+
+@main.command()
+@click.argument("path", type=click.Path(exists=True), required=False)
+@click.option("--tls", "tls_targets", multiple=True, help="host[:port] to check live TLS (repeatable)")
+@click.option("--ssh", "ssh_targets", multiple=True, help="host[:port] to check a live SSH server (repeatable)")
+@click.option("--out", "out_dir", type=click.Path(), default="qready-report", show_default=True)
+@click.option("--include-tests/--exclude-tests", default=True, show_default=True,
+              help="Include findings in test/example code (they get low priority).")
+@click.option("--ai", "use_ai", is_flag=True, help="Generate an AI migration plan (needs ANTHROPIC_API_KEY).")
+@click.option("--no-paths", is_flag=True, help="With --ai: do not send file paths to the AI.")
+@click.option("--policy", type=click.Choice(["none", "bsi"]), default="none", show_default=True,
+              help="Assess findings against a policy (bsi = BSI TR-02102, German summary in bsi-report.md).")
+@click.option("--fail-on", type=click.Choice(["none", "broken", "quantum-vulnerable"]), default="none",
+              show_default=True, help="Exit code 1 if such findings exist outside tests (for CI).")
+def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_paths, policy, fail_on):
+    """Scan PATH (repo or folder) and/or live TLS endpoints."""
+    findings, target = _collect(path, tls_targets, ssh_targets, include_tests)
 
     findings = prioritise(findings)
     summary = summarise(findings)
+    from .fixplan import build_plan
+    plan = build_plan(findings)
+    for f, fix in zip(findings, plan["per_finding"]):
+        if fix:
+            f.extra["fix"] = {k: fix[k] for k in ("fix_rule", "tier", "frist")}
 
     ai_plan = None
     if use_ai:
@@ -73,18 +90,19 @@ def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_path
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "cbom.json").write_text(json.dumps(to_cbom(findings, target), indent=2))
+    (out / "cbom.json").write_text(json.dumps(to_cbom(findings, target, plan), indent=2))
     (out / "findings.json").write_text(json.dumps([f.to_dict() for f in findings], indent=2))
     md = to_markdown(target, findings, summary, ai_plan)
     if policy == "bsi":
         from .policy import apply_policy, policy_summary, policy_markdown_de
         assessments = apply_policy(findings, "bsi")
         psum = policy_summary(assessments)
-        bsi_md = policy_markdown_de(psum, assessments, target)
+        bsi_md = policy_markdown_de(psum, assessments, target, plan=plan)
         (out / "bsi-report.md").write_text(bsi_md, encoding="utf-8")
         from .bsireport import to_html_de
-        (out / "bsi-report.html").write_text(to_html_de(target, summary, psum, assessments), encoding="utf-8")
+        (out / "bsi-report.html").write_text(to_html_de(target, summary, psum, assessments, plan=plan), encoding="utf-8")
         md += "\n" + bsi_md
+        _write_plan(out, plan, target)
         c = psum["counts"]
         click.echo(f"BSI TR-02102: not recommended {c.get('not-recommended', 0)}, "
                    f"acceptable until 2031 {c.get('acceptable-until-2031', 0)}, "
@@ -98,12 +116,39 @@ def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_path
                f"weakened: {s.get('weakened', 0)}  quantum-safe: {s.get('quantum-safe', 0)}")
     for g in summary["plan"][:5]:
         click.echo(f"  -> {g['algorithm']}: {g['count']} uses in {len(g['files'])} files (priority {g['max_priority']})")
-    click.echo(f"\nReports written to {out}/ (report.html, report.md, cbom.json, findings.json" + (", bsi-report.html" if policy == "bsi" else "") + ")")
+    click.echo(f"\nReports written to {out}/ (report.html, report.md, cbom.json, findings.json" + (", bsi-report.html, fix-plan.md" if policy == "bsi" else "") + ")")
 
     if fail_on != "none":
         bad = {"broken"} if fail_on == "broken" else {"broken", "quantum-vulnerable"}
         if any(f.status in bad and not f.is_test for f in findings):
             sys.exit(1)
+
+
+@main.command()
+@click.argument("path", type=click.Path(exists=True), required=False)
+@click.option("--tls", "tls_targets", multiple=True, help="host[:port] to check live TLS (repeatable)")
+@click.option("--ssh", "ssh_targets", multiple=True, help="host[:port] to check a live SSH server (repeatable)")
+@click.option("--out", "out_dir", type=click.Path(), default="qready-plan", show_default=True)
+@click.option("--include-tests/--exclude-tests", default=False, show_default=True,
+              help="Include findings in test/example code in the plan.")
+@click.option("--openssl-version", default=None, metavar="VERSION",
+              help="OpenSSL version linked by the web server (from `nginx -V`), enables the Tier A/B gate.")
+@click.option("--openssh-version", default=None, metavar="VERSION",
+              help="OpenSSH version on the server (from `ssh -V`), enables the Tier A/B gate.")
+def plan(path, tls_targets, ssh_targets, out_dir, include_tests, openssl_version, openssh_version):
+    """Write a German remediation plan (Maßnahmenplan) for PATH and/or live hosts. Changes no files."""
+    from .fixplan import build_plan
+    findings, target = _collect(path, tls_targets, ssh_targets, include_tests)
+    findings = prioritise(findings)
+    context = {k: v for k, v in (("openssl", openssl_version), ("openssh", openssh_version)) if v}
+    p = build_plan(findings, context)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    _write_plan(out, p, target)
+    c = p["counts"]
+    click.echo(f"\nMaßnahmenplan: Tier A {c['A']} (sicher automatisierbar), Tier B {c['B']} (Patch mit Prüfung), "
+               f"Tier C {c['C']} (Planung/Beratung)")
+    click.echo(f"Plan written to {out}/ (fix-plan.md, fix-plan.json). No scanned files were modified.")
 
 
 @main.command()
