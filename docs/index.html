@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>qready – Quantum-Readiness-Scanner für NIS2 und die PQC-Migration</title>
-<meta name="description" content="qready findet quantenverwundbare Kryptografie (RSA, ECC, DH) in Code, Konfiguration, Schlüsseln, Zertifikaten, Abhängigkeiten und TLS. Open Source, läuft lokal, erzeugt eine CycloneDX-CBOM.">
+<title>qready – Krypto-Inventur für den Mittelstand: finden, beheben, belegen</title>
+<meta name="description" content="qready findet quantenverwundbare und schwache Kryptografie in Code, Konfiguration, Zertifikaten, Websites und SSH, bewertet jede Fundstelle nach BSI TR-02102 und erstellt einen Maßnahmenplan mit NIS2-Nachweis. Läuft lokal, Open Source.">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#083f4a">
 <link rel="stylesheet" href="style.css">
 <link rel="alternate" hreflang="de" href="index.html">
 <link rel="alternate" hreflang="en" href="en.html">
@@ -13,92 +14,316 @@
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0b5563"/><circle cx="14.5" cy="14.5" r="7" fill="none" stroke="#fff" stroke-width="3"/><path d="M19.5 19.5 25 25" stroke="#f2c230" stroke-width="3.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-find" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+    <symbol id="i-fix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13a6 6 0 0 1-7.6 1.5L6 22l-4-4 7.5-7.4A6 6 0 0 1 11 3l1.7 1.3a4 4 0 0 0 2 2z"/></symbol>
+    <symbol id="i-proof" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+    <symbol id="i-cfg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-cert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1"/><circle cx="16" cy="15" r="3"/><path d="m14.5 17.5-1 3.5 2.5-1 2.5 1-1-3.5M7 8h8M7 11h4"/></symbol>
+    <symbol id="i-web" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.5 5.6 3.5 9s-1 6.4-3.5 9c-2.5-2.6-3.5-5.6-3.5-9s1-6.4 3.5-9z"/></symbol>
+    <symbol id="i-ssh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="m7 10 3 2.5L7 15M12.5 15h4"/></symbol>
+    <symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><rect x="10" y="13" width="4" height="7"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 26 14 16l8 3 6-4 16 11"/><path d="m14 30 6 6c1.5 1.5 3.5 1.5 5 0l1-1M22 19l-5 5c-1.5 1.5 0 3.5 2 3.5l5-3 9 8c1.5 1.4 3.5-.4 2.5-2"/></symbol>
+  </defs>
+</svg>
+
 <header class="site">
   <div class="wrap">
-    <a class="brand" href="index.html">q<span>ready</span></a>
+    <a class="brand" href="index.html"><svg aria-hidden="true"><use href="#i-mark"/></svg>qready</a>
     <nav class="site" aria-label="Hauptnavigation">
       <ul>
-        <li><a href="#funktion">Funktion</a></li>
-        <li><a href="#installation">Installation</a></li>
-        <li><a href="#check">Kostenloser Check</a></li>
-        <li><a href="#index">Index</a></li>
-        <li><a href="https://github.com/omega1497/qready">GitHub</a></li>
-        <li><a href="en.html" hreflang="en" lang="en">English</a></li>
+        <li class="sec"><a href="#warum">Warum jetzt</a></li>
+        <li class="sec"><a href="#ablauf">So funktioniert’s</a></li>
+        <li class="sec"><a href="#bericht">Bericht</a></li>
+        <li class="sec"><a href="#pilot">Pilotprojekt</a></li>
+        <li class="sec"><a href="#faq">FAQ</a></li>
+        <li class="lang"><a href="en.html" hreflang="en" lang="en">EN</a></li>
+        <li><a class="btn solid" href="mailto:MustafaTouqir@infovistasolutions.com?subject=Demo-Anfrage%20qready">Demo anfragen</a></li>
       </ul>
     </nav>
   </div>
 </header>
 
 <main id="inhalt">
-  <section class="hero">
+  <section class="hero" aria-labelledby="hero-h">
     <div class="wrap">
-      <h1>Wissen Sie, wo Ihre quantenverwundbare Kryptografie steckt?</h1>
-      <p class="lead">NIS2 verlangt Sicherheit nach dem Stand der Technik. EU-Fahrplan und BSI erwarten, dass Systeme mit hohem Risiko bis Ende 2030 quantensicher sind, der Rest weitgehend bis 2035. Der erste Schritt ist immer derselbe: eine Bestandsaufnahme Ihrer Kryptografie.</p>
-      <div class="cta">
-        <a class="btn primary" href="https://qready-check.onrender.com">Domain jetzt kostenlos prüfen</a>
-        <a class="btn secondary" href="https://github.com/omega1497/qready">Quellcode auf GitHub</a>
+      <div>
+        <h1 id="hero-h"><span>Finden,</span> <span>beheben,</span> <span>belegen.</span></h1>
+        <p class="lead">qready ist die lokale Krypto-Inventur für den Mittelstand. Es findet quantenverwundbare und schwache Kryptografie, <strong>bewertet jede Fundstelle nach BSI TR-02102 mit Frist</strong> und erstellt einen Maßnahmenplan samt Nachweis für NIS2.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://qready-check.onrender.com">Domain jetzt prüfen</a>
+          <a class="btn ghost" href="mailto:MustafaTouqir@infovistasolutions.com?subject=Demo-Anfrage%20qready">Demo anfragen</a>
+        </div>
+        <p class="note">Der Domain-Check ist kostenlos und ohne Anmeldung. Nach längerer Pause kann der Start bis zu einer Minute dauern.</p>
+        <ul class="scope" aria-label="qready prüft">
+          <li><svg aria-hidden="true"><use href="#i-code"/></svg>Quellcode</li>
+          <li><svg aria-hidden="true"><use href="#i-cfg"/></svg>Konfiguration</li>
+          <li><svg aria-hidden="true"><use href="#i-cert"/></svg>Zertifikate und Schlüssel</li>
+          <li><svg aria-hidden="true"><use href="#i-web"/></svg>Websites (TLS)</li>
+          <li><svg aria-hidden="true"><use href="#i-ssh"/></svg>SSH-Server</li>
+        </ul>
+      </div>
+
+      <figure class="preview" aria-label="Beispiel: Auszug aus einem qready-Bericht">
+        <div class="doc-meta"><strong>Musterfirma GmbH</strong> <span class="tag">Beispiel</span></div>
+        <div class="preview-score">
+          <div class="num">24<small>/100</small></div>
+          <p><strong>Quantum-Readiness</strong><br>26 Fundstellen bewertet nach BSI TR-02102</p>
+        </div>
+        <div class="bar" aria-hidden="true"><span class="r"></span><span class="a"></span><span class="b"></span><span class="g"></span><span class="n"></span></div>
+        <ul class="legend">
+          <li><span class="dot r"></span><b>12</b> nicht empfohlen</li>
+          <li><span class="dot a"></span><b>4</b> bis Ende 2031</li>
+          <li><span class="dot b"></span><b>3</b> bis Ende 2035</li>
+          <li><span class="dot g"></span><b>2</b> empfohlen</li>
+        </ul>
+        <p class="next"><strong>19 Maßnahmen</strong>, davon 2 sofort automatisierbar. Nächste Frist: 31.12.2031.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section id="warum" aria-labelledby="warum-h">
+    <div class="wrap">
+      <div class="problem">
+        <h2 id="warum-h">Was heute verschlüsselt wird, kann morgen gelesen werden</h2>
+        <div>
+          <p>RSA und ECC sind heute nicht gebrochen. Das Risiko heißt <strong>„Store now, decrypt later“</strong>: Angreifer schneiden verschlüsselten Datenverkehr schon jetzt mit und entschlüsseln ihn, sobald ein ausreichend großer Quantencomputer existiert. Was über Jahre vertraulich bleiben muss, ist deshalb schon heute betroffen.</p>
+          <p>Gleichzeitig steckt Kryptografie überall: in Logins, Schnittstellen, Zertifikaten, Servern und alten Skripten. Ohne Bestandsaufnahme lässt sich weder die Migration planen noch gegenüber Geschäftsleitung, Auditoren oder Kunden belegen, was getan wurde.</p>
+        </div>
+      </div>
+      <ol class="ruler" aria-label="Fristen">
+        <li class="now">
+          <span class="year">2025</span><span class="tick" aria-hidden="true"></span>
+          <strong>NIS2 in Kraft</strong>
+          <p>In Deutschland seit Dezember 2025. Die Geschäftsleitung haftet für Sicherheit nach dem Stand der Technik.</p>
+        </li>
+        <li>
+          <span class="year">2030</span><span class="tick" aria-hidden="true"></span>
+          <strong>Hohes Risiko quantensicher</strong>
+          <p>Systeme mit hohem Risiko bzw. sehr hohem Schutzbedarf bis Ende 2030 umstellen.</p>
+          <span class="src">EU-Fahrplan, BSI</span>
+        </li>
+        <li>
+          <span class="year">2031</span><span class="tick" aria-hidden="true"></span>
+          <strong>Klassische Schlüsseleinigung endet</strong>
+          <p>RSA- und ECDH-Schlüsseleinigung allein nur noch bis Ende 2031 empfohlen, danach nur hybrid.</p>
+          <span class="src">BSI TR-02102-1</span>
+        </li>
+        <li>
+          <span class="year">2035</span><span class="tick" aria-hidden="true"></span>
+          <strong>Klassische Signaturen enden</strong>
+          <p>RSA- und ECDSA-Signaturen voraussichtlich bis Ende 2035; übrige Systeme weitgehend umgestellt.</p>
+          <span class="src">BSI TR-02102-1, EU-Fahrplan</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="ablauf" class="fog" aria-labelledby="ablauf-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="ablauf-h">So funktioniert’s</h2>
+        <p>Drei Schritte von der unbekannten Lage zum belastbaren Nachweis.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <div class="head"><span class="n">1</span><h3>Finden</h3><svg aria-hidden="true"><use href="#i-find"/></svg></div>
+          <p>qready durchsucht Ihre Systeme lokal nach quantenverwundbaren (RSA, ECC, DH, DSA) und bereits schwachen Verfahren (MD5, SHA-1, DES, RC4).</p>
+          <ul>
+            <li>Quellcode, Konfiguration, Abhängigkeiten</li>
+            <li>Schlüssel und Zertifikate, auch versehentlich eingecheckte</li>
+            <li>Websites (TLS) und SSH-Server, passiv</li>
+          </ul>
+        </li>
+        <li>
+          <div class="head"><span class="n">2</span><h3>Beheben</h3><svg aria-hidden="true"><use href="#i-fix"/></svg></div>
+          <p>Jede Fundstelle wird nach BSI TR-02102 bewertet und bekommt eine konkrete Maßnahme mit Frist, sortiert nach Aufwand:</p>
+          <ul>
+            <li><strong>Tier A</strong> automatisierbar</li>
+            <li><strong>Tier B</strong> mit Prüfung</li>
+            <li><strong>Tier C</strong> Planung</li>
+          </ul>
+        </li>
+        <li>
+          <div class="head"><span class="n">3</span><h3>Belegen</h3><svg aria-hidden="true"><use href="#i-proof"/></svg></div>
+          <p>Jede Maßnahme hat einen Prüfschritt. Nach der Umsetzung misst qready erneut und dokumentiert, was erledigt ist.</p>
+          <ul>
+            <li>Bericht auf Deutsch, druckfertig</li>
+            <li>Nachweis für Ihre NIS2-Dokumentation</li>
+            <li>CycloneDX-CBOM für Ihre Werkzeuge</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="bericht" aria-labelledby="bericht-h">
+    <div class="wrap report-grid">
+      <div>
+        <h2 id="bericht-h">Was im Bericht steht</h2>
+        <p class="muted">Ein Bericht, den IT und Geschäftsleitung gleichermaßen lesen können.</p>
+        <ul class="contents">
+          <li><svg aria-hidden="true"><use href="#i-list"/></svg><div><strong>Bewertung jeder Fundstelle</strong><span>Ausgerichtet an BSI TR-02102, mit Kapitel, Tabelle und Seite als Quelle.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-clock"/></svg><div><strong>Fristen</strong><span>Sofort, bis Ende 2031 oder bis Ende 2035, je nach Verfahren.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-fix"/></svg><div><strong>Maßnahmenplan</strong><span>Konkrete Änderung, Voraussetzung, Prüfschritt und Verantwortliche.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-proof"/></svg><div><strong>Nachweis</strong><span>Druckfertiger Bericht, CBOM (CycloneDX 1.6) und Rohdaten als JSON.</span></div></li>
+        </ul>
+      </div>
+
+      <figure class="doc" aria-labelledby="doc-h">
+        <div class="doc-head">
+          <div>
+            <h3 id="doc-h">Krypto-Inventur Musterfirma GmbH</h3>
+            <p>Grundlage: BSI TR-02102-1/-2/-4, Version 2026-01. Fiktives Demo-Projekt.</p>
+          </div>
+          <span class="tag">Beispiel</span>
+        </div>
+        <div class="doc-body">
+          <div class="doc-score">
+            <div class="gauge">
+              <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="track" cx="18" cy="18" r="15.9155" fill="none" stroke-width="3.2"/><circle class="val" cx="18" cy="18" r="15.9155" fill="none" stroke-width="3.2" stroke-dasharray="24 76" stroke-linecap="round"/></svg>
+              <div><span><b>24</b><small>von 100</small></span></div>
+            </div>
+            <div>
+              <h4>Sofortiger Handlungsbedarf</h4>
+              <p>12 Fundstellen mit nicht empfohlenen Verfahren, darunter ein privater Schlüssel im Repository. Nächste Frist: 31.12.2031.</p>
+            </div>
+          </div>
+          <ul class="tiles" aria-label="Bewertung nach BSI TR-02102">
+            <li class="r"><b>12</b><span>Nicht empfohlen</span></li>
+            <li class="a"><b>4</b><span>Empfohlen bis Ende 2031</span></li>
+            <li class="b"><b>3</b><span>Bis Ende 2035 (voraussichtlich)</span></li>
+            <li class="g"><b>2</b><span>Empfohlen</span></li>
+          </ul>
+          <h4>Maßnahmenplan (Auszug, 6 von 19)</h4>
+          <table class="plan">
+            <thead><tr><th scope="col"><span class="visually-hidden">Stufe</span></th><th scope="col">Fundstelle</th><th scope="col">Maßnahme</th><th scope="col">Frist</th></tr></thead>
+            <tbody>
+              <tr><td class="tiercell"><span class="tier A" title="Tier A: automatisierbar">A</span></td><td class="path"><code>deploy/<wbr>nginx/<wbr>portal.conf:7</code><small>ECDH</small></td><td>Hybride Gruppe X25519MLKEM768 ergänzen, klassischer Fallback bleibt</td><td class="due">bis Ende 2031</td></tr>
+              <tr><td class="tiercell"><span class="tier A" title="Tier A: automatisierbar">A</span></td><td class="path"><code>deploy/<wbr>ssh/<wbr>sshd_config:3</code><small>ECDH (SSH)</small></td><td><code>mlkem768x25519-sha256</code> an den Anfang von KexAlgorithms setzen</td><td class="due">bis Ende 2031</td></tr>
+              <tr><td class="tiercell"><span class="tier B" title="Tier B: mit Prüfung">B</span></td><td class="path"><code>deploy/<wbr>nginx/<wbr>portal.conf:8</code><small>3DES</small></td><td>Schwache Cipher-Suite <code>DES-CBC3-SHA</code> entfernen</td><td class="due">sofort</td></tr>
+              <tr><td class="tiercell"><span class="tier B" title="Tier B: mit Prüfung">B</span></td><td class="path"><code>java/<wbr>src/<wbr>InvoiceSigner.java:6</code><small>SHA-1</small></td><td>SHA-1 durch SHA-256 ersetzen, Gegenstellen prüfen</td><td class="due">sofort</td></tr>
+              <tr><td class="tiercell"><span class="tier C" title="Tier C: Planung">C</span></td><td class="path"><code>app/<wbr>legacy/<wbr>passwords.py:6</code><small>MD5</small></td><td>Passwort-Hashing auf Argon2id umstellen, Rehash beim nächsten Login</td><td class="due">sofort</td></tr>
+              <tr><td class="tiercell"><span class="tier C" title="Tier C: Planung">C</span></td><td class="path"><code>deploy/<wbr>certs/<wbr>portal.key</code><small>RSA 2048</small></td><td>Privaten Schlüssel aus dem Repository entfernen, Zertifikat neu ausstellen</td><td class="due">sofort</td></tr>
+            </tbody>
+          </table>
+          <ul class="tier-key" aria-label="Stufen">
+            <li><span class="tier A" aria-hidden="true">A</span>automatisierbar</li>
+            <li><span class="tier B" aria-hidden="true">B</span>mit Prüfung</li>
+            <li><span class="tier C" aria-hidden="true">C</span>Planung</li>
+          </ul>
+          <p class="doc-foot">Automatisierte technische Bewertung, ausgerichtet an BSI TR-02102. Keine Zertifizierung und kein Konformitätsnachweis.</p>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section id="pilot" class="band-dark" aria-labelledby="pilot-h">
+    <div class="wrap">
+      <div class="offer">
+        <div>
+          <h2 id="pilot-h">Pilotprojekt Krypto-Inventur</h2>
+          <p class="lead">In rund zwei Wochen von „Wir wissen es nicht“ zu einem bewerteten Bestand, ersten behobenen Fundstellen und einem Nachweis, den Sie vorlegen können.</p>
+          <ul class="facts-inline">
+            <li>ca. 2 Wochen</li>
+            <li>Festpreis</li>
+            <li>läuft in Ihrem Netz</li>
+          </ul>
+          <div class="actions">
+            <a class="btn primary" href="mailto:MustafaTouqir@infovistasolutions.com?subject=Pilotprojekt%20Krypto-Inventur">Pilotprojekt anfragen</a>
+          </div>
+        </div>
+        <ul class="deliver" aria-label="Leistungen im Pilotprojekt">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><div><strong>Inventur</strong><span>Code, Konfiguration, Zertifikate, Websites und SSH-Server.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><div><strong>BSI-Bericht</strong><span>Jede Fundstelle bewertet nach TR-02102, mit Frist und Quelle.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><div><strong>Maßnahmenplan</strong><span>Tier A, B und C mit Prüfschritten und Verantwortlichen.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><div><strong>Quick Wins gemeinsam beheben</strong><span>Wir setzen die ersten Maßnahmen mit Ihrem Team um.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><div><strong>Nachweis</strong><span>Nachmessung und Dokumentation für Ihre NIS2-Unterlagen.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><div><strong>60-Minuten-Workshop</strong><span>Ergebnisse und Fahrplan für Geschäftsleitung und IT.</span></div></li>
+        </ul>
+      </div>
+
+      <div class="partner" id="design-partner">
+        <svg aria-hidden="true"><use href="#i-hand"/></svg>
+        <div>
+          <h3>Design-Partner gesucht</h3>
+          <p>Wir entwickeln qready mit den ersten Unternehmen gemeinsam weiter. Sie bekommen das Pilotprojekt mit direktem Draht zur Entwicklung, wir bekommen ehrliches Feedback aus der Praxis.</p>
+          <p class="price">Gründungspreis für die ersten 3 Design-Partner – auf Anfrage</p>
+        </div>
+        <a class="btn" href="mailto:MustafaTouqir@infovistasolutions.com?subject=Design-Partner%20qready">Als Design-Partner melden</a>
       </div>
     </div>
   </section>
 
-  <section class="alt" aria-labelledby="risiko">
+  <section id="vertrauen" aria-labelledby="vertrauen-h">
     <div class="wrap">
-      <h2 id="risiko">Worum es geht – ohne Panik</h2>
-      <p>RSA-2048 ist heute <strong>nicht</strong> gebrochen. Das Risiko heißt <strong>„Store now, decrypt later“</strong>: Angreifer können verschlüsselten Datenverkehr schon jetzt mitschneiden und ihn entschlüsseln, sobald ein ausreichend großer Quantencomputer existiert. Was über Jahre vertraulich bleiben muss, ist deshalb schon heute betroffen.</p>
-      <div class="facts">
-        <div class="fact"><strong>NIS2</strong>In Deutschland seit Dezember 2025 in Kraft; die Geschäftsleitung haftet für angemessene Sicherheitsmaßnahmen.</div>
-        <div class="fact"><strong>Ende 2030</strong>Systeme mit hohem Risiko quantensicher (EU-Fahrplan, BSI).</div>
-        <div class="fact"><strong>bis 2035</strong>Weitgehende Umstellung der übrigen Systeme.</div>
+      <div class="section-head">
+        <h2 id="vertrauen-h">Ihre Daten bleiben im Haus</h2>
+        <p>Wer Kryptografie prüft, sieht sensible Stellen. Deshalb ist qready so gebaut, dass nichts davon Ihr Unternehmen verlassen muss.</p>
       </div>
-    </div>
-  </section>
-
-  <section id="funktion" aria-labelledby="funktion-h">
-    <div class="wrap">
-      <h2 id="funktion-h">Was qready macht</h2>
-      <p>qready ist ein Open-Source-Scanner, der quantenverwundbare (RSA, ECC, DH, DSA) und bereits unsichere Verfahren (MD5, SHA-1, DES, RC4) findet und daraus einen priorisierten Migrationsplan erstellt.</p>
-      <ul class="grid">
-        <li><h3>Code und Konfiguration</h3><p>Quellcode, Konfigurationsdateien, JWT-Algorithmen, SSH-Einstellungen.</p></li>
-        <li><h3>Schlüssel und Zertifikate</h3><p>Schlüsseltyp, Schlüssellänge, Signatur-Hash – inklusive versehentlich eingecheckter privater Schlüssel.</p></li>
-        <li><h3>Abhängigkeiten</h3><p>Krypto-Bibliotheken in Ihren Projekten.</p></li>
-        <li><h3>TLS-Endpunkte</h3><p>Protokoll, Cipher, Zertifikat und Unterstützung für hybriden Post-Quanten-Schlüsselaustausch (X25519MLKEM768).</p></li>
-        <li><h3>CycloneDX-CBOM</h3><p>Standardisierte Cryptography Bill of Materials (CycloneDX 1.6), z.&nbsp;B. für Dependency-Track.</p></li>
-        <li><h3>Lokal und offen</h3><p>Läuft vollständig auf Ihrem Rechner. Ihr Code verlässt das Haus nicht. Lizenz: Apache-2.0.</p></li>
+      <ul class="trust">
+        <li><svg aria-hidden="true"><use href="#i-house"/></svg><h3>Läuft lokal</h3><p>qready arbeitet auf einem Rechner in Ihrem Netz. Code, Schlüssel und Ergebnisse werden nirgendwohin übertragen.</p></li>
+        <li><svg aria-hidden="true"><use href="#i-open"/></svg><h3>Open Source</h3><p>Der vollständige Quellcode ist öffentlich (Apache-2.0). Sie können jede Prüfregel nachlesen und selbst ausführen.</p></li>
+        <li><svg aria-hidden="true"><use href="#i-proof"/></svg><h3>Offene Formate</h3><p>Ergebnisse als HTML, Markdown, JSON und CycloneDX-CBOM, z.&nbsp;B. für Dependency-Track. Kein Anbieter-Lock-in.</p></li>
       </ul>
-    </div>
-  </section>
-
-  <section id="installation" class="alt" aria-labelledby="installation-h">
-    <div class="wrap">
-      <h2 id="installation-h">Installation</h2>
-      <p>Voraussetzung: Python 3.9 oder neuer.</p>
+      <div class="install">
+        <div>
+          <h3>Selbst ausprobieren</h3>
+          <p class="muted">Voraussetzung: Python 3.9 oder neuer. Ergebnis im Ordner <code>qready-report/</code>, inklusive BSI-Bericht und Maßnahmenplan.</p>
+          <p><a href="https://github.com/omega1497/qready">Quellcode und Anleitung auf GitHub</a></p>
+        </div>
 <pre><code>pip install git+https://github.com/omega1497/qready
-qready scan path/to/repo --tls example.com</code></pre>
-      <p>Ergebnis im Ordner <code>qready-report/</code>: HTML- und Markdown-Bericht mit Readiness-Score, Migrationsplan, <code>cbom.json</code> und <code>findings.json</code>.</p>
-    </div>
-  </section>
-
-  <section id="check" aria-labelledby="check-h">
-    <div class="wrap">
-      <h2 id="check-h">Kostenloser Quantum-Readiness-Check für Ihre Domain</h2>
-      <p>Sie möchten ohne Installation wissen, wo Ihre öffentliche Website steht? Geben Sie Ihre Domain ein und sehen Sie das Ergebnis sofort, ohne Anmeldung.</p>
-      <p><a class="btn primary" href="https://qready-check.onrender.com">Domain jetzt prüfen</a></p>
-      <p class="muted">Der Dienst kann nach längerer Pause bis zu einer Minute zum Starten brauchen.</p>
-      <h3>Lieber ausführlich? Kostenloser Kurzbericht per E-Mail</h3>
-      <p>Wir prüfen Ihre Domain, erklären das Ergebnis und nennen die nächsten Schritte nach BSI TR-02102. Ihr E-Mail-Programm öffnet eine vorausgefüllte Nachricht; ersetzen Sie <code>&lt;Domain&gt;</code> und senden Sie sie nur ab, wenn Sie berechtigt sind, die Domain prüfen zu lassen.</p>
-      <p><a class="btn secondary" href="mailto:MustafaTouqir@infovistasolutions.com?subject=Quantum-Readiness-Check%3A%20%3CDomain%3E&amp;body=Guten%20Tag%2C%0D%0A%0D%0Abitte%20pr%C3%BCfen%20Sie%20die%20folgende%20Domain%20passiv%20auf%20Quantum-Readiness%3A%0D%0A%0D%0ADomain%3A%20%3CDomain%3E%0D%0AUnternehmen%3A%20%0D%0AName%3A%20%0D%0A%0D%0AIch%20bin%20berechtigt%2C%20diese%20Domain%20pr%C3%BCfen%20zu%20lassen%2C%20und%20bin%20einverstanden%2C%20per%20E-Mail%20kontaktiert%20zu%20werden.%0D%0A%0D%0AMit%20freundlichen%20Gr%C3%BC%C3%9Fen%0D%0A">Check per E-Mail anfragen</a></p>
-      <div class="note">
-        <h3>Was geprüft wird</h3>
-        <p>Nur passiv: ein normaler TLS-Verbindungsaufbau wie durch einen Browser (Protokoll, Cipher, Zertifikat) und eine einzelne Anfrage, ob der Server hybriden Post-Quanten-Schlüsselaustausch anbietet. Es werden keine Inhalte abgerufen, keine Logins versucht und keine Schwachstellen ausgenutzt.</p>
-        <p class="muted">Funktioniert der Button nicht, schreiben Sie an <a href="mailto:MustafaTouqir@infovistasolutions.com">MustafaTouqir@infovistasolutions.com</a> mit Betreff „Quantum-Readiness-Check: Ihre Domain“.</p>
+qready scan pfad/zum/repo --policy bsi \
+    --tls example.com --ssh git.example.com</code></pre>
       </div>
     </div>
   </section>
 
-  <section id="index" class="alt" aria-labelledby="index-h">
+  <section id="faq" class="fog" aria-labelledby="faq-h">
     <div class="wrap">
-      <h2 id="index-h">Quantum Readiness Index</h2>
-      <p>Wir messen, wie weit öffentliche Websites in Deutschland bei Post-Quanten-Kryptografie sind – mit derselben passiven Methode wie im kostenlosen Check. Die Ergebnisse werden in Kürze hier veröffentlicht.</p>
+      <h2 id="faq-h">Häufige Fragen</h2>
+      <div class="faq">
+        <details>
+          <summary>Verlassen unsere Daten das Unternehmen?</summary>
+          <div class="a"><p>Nein. qready läuft vollständig auf einem Rechner in Ihrem Netz; Quellcode, Schlüssel und Ergebnisse bleiben bei Ihnen. Nur der optionale Online-Domain-Check läuft auf unserem Server und prüft ausschließlich die öffentlich erreichbare Website, die Sie eingeben.</p></div>
+        </details>
+        <details>
+          <summary>Ist qready vom BSI zertifiziert?</summary>
+          <div class="a"><p>Nein. Die Bewertungen sind ausgerichtet an BSI TR-02102 und nennen zu jeder Fundstelle Kapitel, Tabelle und Seite der Richtlinie. Das Ergebnis ist eine technische Bewertung, keine Zertifizierung, kein Konformitätsnachweis und keine Rechtsberatung.</p></div>
+        </details>
+        <details>
+          <summary>RSA ist doch heute noch sicher. Warum jetzt handeln?</summary>
+          <div class="a"><p>Richtig, RSA-2048 ist heute nicht gebrochen. Aber Daten, die heute mitgeschnitten werden, können später entschlüsselt werden („Store now, decrypt later“). Dazu kommen Fristen: Nach BSI TR-02102 ist klassische Schlüsseleinigung allein nur bis Ende 2031 empfohlen. Eine Migration dauert Jahre, und sie beginnt mit der Inventur.</p></div>
+        </details>
+        <details>
+          <summary>Was prüft der kostenlose Domain-Check?</summary>
+          <div class="a"><p>Nur passiv: ein normaler TLS-Verbindungsaufbau wie durch einen Browser (Protokoll, Cipher, Zertifikat) und eine einzelne Anfrage, ob der Server hybriden Post-Quanten-Schlüsselaustausch anbietet. Es werden keine Inhalte abgerufen, keine Logins versucht und keine Schwachstellen ausgenutzt. Die Website ist allerdings nur ein Teil: Code, Server und Zertifikate prüft qready lokal.</p></div>
+        </details>
+        <details>
+          <summary>Was kostet das Pilotprojekt?</summary>
+          <div class="a"><p>Das Pilotprojekt hat einen Festpreis, den wir nach einem kurzen Gespräch über Umfang und Systeme nennen. Für die ersten drei Design-Partner gilt ein Gründungspreis. Schreiben Sie uns an <a href="mailto:MustafaTouqir@infovistasolutions.com?subject=Pilotprojekt%20Krypto-Inventur">MustafaTouqir@infovistasolutions.com</a>.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band-dark closing" aria-labelledby="closing-h">
+    <div class="wrap">
+      <div>
+        <h2 id="closing-h">Wissen, wo Sie stehen</h2>
+        <p class="muted">Starten Sie mit Ihrer Website oder sprechen Sie mit uns über die vollständige Inventur.</p>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="https://qready-check.onrender.com">Domain jetzt prüfen</a>
+        <a class="btn ghost" href="mailto:MustafaTouqir@infovistasolutions.com?subject=Demo-Anfrage%20qready">Demo anfragen</a>
+      </div>
     </div>
   </section>
 </main>

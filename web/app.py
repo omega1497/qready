@@ -160,21 +160,94 @@ def client_ip(request: Request) -> str:
 
 
 # ---------------------------------------------------------------- pages
+# Same palette and type as the landing page (docs/style.css). Inline only: the CSP allows inline
+# styles and nothing else (no scripts, fonts, images or other external resources).
 CSS = """
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;max-width:44rem;margin:0 auto;
-padding:2rem 1.25rem;line-height:1.6;color:#15202b;background:#fff}
-h1{font-size:1.7rem;line-height:1.2}h2{font-size:1.2rem;margin-top:2rem}
-label{display:block;font-weight:600;margin-bottom:.3rem}
-input[type=text]{width:100%;padding:.6rem;font-size:1rem;border:2px solid #4a5563;border-radius:6px}
-input:focus,button:focus,a:focus{outline:3px solid #0b4f8a;outline-offset:2px}
-button,.btn{margin-top:.8rem;padding:.65rem 1.2rem;font-size:1rem;font-weight:600;background:#0b4f8a;color:#fff;
-border:0;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-block}
-.check{display:flex;gap:.5rem;align-items:flex-start;margin-top:.8rem;font-weight:400}
-.muted{color:#4a5563;font-size:.95rem}a{color:#0b4f8a}
-.verdict{border-left:6px solid;padding:.6rem 1rem;margin:1.2rem 0;background:#f4f6f8}
-.ok{border-color:#1a7f37}.bad{border-color:#b42318}.unk{border-color:#8a6d00}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem}dt{font-weight:600}dd{margin:0}
-.err{border:2px solid #b42318;padding:.6rem 1rem;border-radius:6px}
+:root{--ink:#0f2a33;--soft:#3d5660;--petrol:#0b5563;--deep:#083f4a;--signal:#f2c230;--sink:#1c1600;
+--paper:#fff;--fog:#edf2f3;--line:#c9d5d8;--red:#b42318;--amber:#9a5800;--green:#1a7f37;
+--red-bg:#fdecea;--amber-bg:#fdf3e1;--green-bg:#e6f4ea;
+--font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--display:"Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);font-size:1.0625rem;line-height:1.6;color:var(--ink);background:var(--fog);
+display:flex;flex-direction:column;min-height:100vh}
+main{flex:1}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+a{color:var(--petrol);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--petrol);outline-offset:3px}
+.band :focus-visible{outline-color:var(--signal)}
+svg{display:block}
+h1,h2{font-family:var(--display);letter-spacing:-.02em;line-height:1.15}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:800;letter-spacing:-.035em;margin:0 0 .75rem}
+h2{font-size:1.3rem;font-weight:750;margin:0 0 .6rem}
+p{margin:0 0 1rem}
+header.top{background:var(--paper);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.75rem}
+.brand{display:inline-flex;align-items:center;gap:.55rem;color:var(--ink);text-decoration:none;font-family:var(--display);
+font-weight:800;font-size:1.3rem;letter-spacing:-.03em}
+.brand svg{width:1.55rem;height:1.55rem}
+.top-link{font-size:.95rem;color:var(--soft);text-decoration:none}
+.top-link:hover{color:var(--ink);text-decoration:underline}
+.band{background:var(--deep);color:#fff;padding:2.75rem 0 5.5rem}
+.band p{color:#c9dcdf;max-width:38rem}
+.band code{color:#fff}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1.5rem;
+box-shadow:0 24px 48px -32px rgba(15,42,51,.45);margin-bottom:1.25rem}
+.lift{margin-top:-4rem}
+label{display:block;font-weight:700;margin-bottom:.35rem}
+input[type=text]{width:100%;padding:.75rem .85rem;font-size:1.05rem;font-family:var(--font);color:var(--ink);
+background:var(--paper);border:2px solid var(--soft);border-radius:4px}
+input[type=text]:focus-visible{outline:3px solid var(--signal);outline-offset:0;border-color:var(--ink)}
+.consent{display:flex;gap:.6rem;align-items:flex-start;margin:1rem 0 0;font-weight:400;font-size:.97rem}
+.consent input{width:1.15rem;height:1.15rem;margin:.2rem 0 0;flex:none;accent-color:var(--petrol)}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;padding:.8rem 1.35rem;font-size:1rem;
+font-family:var(--font);font-weight:700;line-height:1.2;border:2px solid transparent;border-radius:4px;cursor:pointer;
+text-decoration:none}
+button,.btn.primary{background:var(--signal);color:var(--sink);border-color:var(--signal)}
+button:hover,.btn.primary:hover{background:#ffd65a;border-color:#ffd65a}
+form button{margin-top:1.25rem}
+.btn.solid{background:var(--petrol);color:#fff;border-color:var(--petrol)}
+.btn.solid:hover{background:var(--deep);border-color:var(--deep)}
+.btn.line{background:transparent;color:var(--petrol);border-color:var(--petrol)}
+.btn.line:hover{background:var(--fog)}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
+.passive{list-style:none;margin:0;padding:0;display:grid;gap:.6rem;font-size:.95rem;color:var(--soft)}
+.passive li{display:grid;grid-template-columns:1.25rem 1fr;gap:.6rem}
+.passive svg{width:1.2rem;height:1.2rem;color:var(--green);margin-top:.15rem}
+.muted{color:var(--soft);font-size:.95rem}
+.err{border:2px solid var(--red);background:var(--red-bg);color:var(--ink);padding:.75rem 1rem;border-radius:4px;font-weight:600}
+.verdict{display:grid;grid-template-columns:3rem 1fr;gap:1rem;border-top:6px solid}
+.verdict h2{margin-top:.35rem}
+.verdict p{margin:0}
+.verdict .ic{width:3rem;height:3rem;border-radius:50%;display:grid;place-items:center}
+.verdict .ic svg{width:1.6rem;height:1.6rem}
+.ok{border-top-color:var(--green)}.ok .ic{background:var(--green-bg);color:var(--green)}
+.bad{border-top-color:var(--red)}.bad .ic{background:var(--red-bg);color:var(--red)}
+.unk{border-top-color:var(--amber)}.unk .ic{background:var(--amber-bg);color:var(--amber)}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0;margin:0;font-size:.95rem}
+dt,dd{padding:.6rem 0;border-top:1px solid var(--line)}
+dt{font-weight:700;padding-right:1.25rem}
+dd{margin:0;overflow-wrap:anywhere}
+dt:first-of-type,dd:first-of-type{border-top:0}
+@media (max-width:560px){dl{grid-template-columns:1fr}dd{border-top:0;padding-top:0}
+.verdict{grid-template-columns:2.25rem 1fr;gap:.75rem}.verdict .ic{width:2.25rem;height:2.25rem}.verdict .ic svg{width:1.2rem;height:1.2rem}
+.verdict h2{margin-top:.1rem}.top-link{display:none}.card{padding:1.25rem}}
+.next{background:var(--deep);color:#e8f1f2;border:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem 1.5rem;
+align-items:center}
+.next h2{color:#fff;margin:0 0 .35rem}
+.next p{margin:0;color:#b9cfd3}
+.next :focus-visible{outline-color:var(--signal)}
+@media (max-width:560px){.next{grid-template-columns:1fr}}
+footer{background:var(--paper);border-top:1px solid var(--line);padding:1.75rem 0 2rem;margin-top:2rem}
+footer p{font-size:.88rem;color:var(--soft);margin:0 0 .75rem}
+footer ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;font-size:.9rem}
+@media (prefers-color-scheme:dark){
+:root{--ink:#e4eef0;--soft:#a9bcc1;--petrol:#6cc3cf;--deep:#062b33;--paper:#0b1d22;--fog:#10272d;--line:#2a444b;
+--red:#ff8a7a;--amber:#f0b35a;--green:#6fd08c;--red-bg:#3a1714;--amber-bg:#33240b;--green-bg:#11301c}
+.btn.solid{color:var(--paper)}
+}
 """
 
 SECURITY_HEADERS = {
@@ -187,37 +260,75 @@ SECURITY_HEADERS = {
 
 SITE = os.environ.get("QREADY_SITE_URL", "https://omega1497.github.io/qready").rstrip("/")
 
-FOOTER = ('<p class="muted">Passive Prüfung: ein normaler TLS-Verbindungsaufbau und eine Anfrage, ob hybrider '
+MARK = ('<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" '
+        'fill="#0b5563"/><circle cx="14.5" cy="14.5" r="7" fill="none" stroke="#fff" stroke-width="3"/>'
+        '<path d="M19.5 19.5 25 25" stroke="#f2c230" stroke-width="3.5" stroke-linecap="round"/></svg>')
+ICON = {
+    "ok": '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    "bad": '<path d="M6 6l12 12M18 6 6 18"/>',
+    "unk": '<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
+}
+
+
+def icon(name: str) -> str:
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" '
+            f'stroke-linejoin="round" aria-hidden="true" focusable="false">{ICON[name]}</svg>')
+
+
+HEADER = (f'<header class="top"><div class="wrap"><a class="brand" href="{SITE}/">{MARK}qready</a>'
+          f'<a class="top-link" href="{SITE}/">Krypto-Inventur nach BSI TR-02102</a></div></header>')
+
+FOOTER = ('<div class="wrap"><p>Passive Prüfung: ein normaler TLS-Verbindungsaufbau und eine Anfrage, ob hybrider '
           'Post-Quanten-Schlüsselaustausch angeboten wird. Keine Inhalte, keine Logins. Ergebnisse werden nicht '
           'gespeichert. Erstellt mit <a href="https://github.com/omega1497/qready">qready</a> (Open Source).</p>'
-          f'<p class="muted"><a href="{SITE}/#impressum">Impressum</a> · '
-          f'<a href="{SITE}/#datenschutz">Datenschutz</a> · '
-          f'<a href="{SITE}/">Krypto-Inventur nach BSI TR-02102</a></p>')
+          f'<ul><li><a href="{SITE}/#impressum">Impressum</a></li>'
+          f'<li><a href="{SITE}/#datenschutz">Datenschutz</a></li>'
+          f'<li><a href="{SITE}/">Krypto-Inventur nach BSI TR-02102</a></li></ul></div>')
 
 
 def page(title: str, body: str, status: int = 200) -> HTMLResponse:
     doc = (f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">'
            f'<meta name="viewport" content="width=device-width, initial-scale=1">'
-           f'<title>{html.escape(title)}</title><style>{CSS}</style></head><body><main>{body}</main>'
+           f'<meta name="theme-color" content="#083f4a">'
+           f'<title>{html.escape(title)} – qready</title><style>{CSS}</style></head><body>{HEADER}<main>{body}</main>'
            f'<footer>{FOOTER}</footer></body></html>')
     return HTMLResponse(doc, status_code=status, headers=SECURITY_HEADERS)
 
 
+def band(heading: str, intro: str = "") -> str:
+    return f'<section class="band"><div class="wrap"><h1>{heading}</h1>{intro}</div></section>'
+
+
+CHECK = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" '
+         'stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>')
+
+
 def form(value: str = "", error: str = "") -> str:
     err = f'<p class="err" role="alert">{html.escape(error)}</p>' if error else ""
-    return f"""
-<h1>Quantum-Readiness-Check für Ihre Domain</h1>
-<p>Prüft, ob Ihr Webserver hybriden Post-Quanten-Schlüsselaustausch (z.&nbsp;B. X25519MLKEM768) unterstützt, und zeigt
-TLS-Version und Zertifikatstyp.</p>
+    intro = ('<p>Prüft, ob Ihr Webserver hybriden Post-Quanten-Schlüsselaustausch (z.&nbsp;B. X25519MLKEM768) '
+             'unterstützt, und zeigt TLS-Version und Zertifikatstyp. Kostenlos und ohne Anmeldung.</p>')
+    return band("Quantum-Readiness-Check für Ihre Domain", intro) + f"""
+<div class="wrap">
+<div class="card lift">
 {err}
 <form method="post" action="/check">
   <label for="domain">Domain</label>
   <input type="text" id="domain" name="domain" value="{html.escape(value)}" placeholder="example.com"
          required maxlength="253" autocomplete="url" inputmode="url" spellcheck="false">
-  <label class="check"><input type="checkbox" name="consent" value="yes" required>
-  Ich bin berechtigt, diese Domain prüfen zu lassen.</label>
+  <label class="consent"><input type="checkbox" name="consent" value="yes" required>
+  <span>Ich bin berechtigt, diese Domain prüfen zu lassen.</span></label>
   <button type="submit">Jetzt prüfen</button>
-</form>"""
+</form>
+</div>
+<div class="card">
+<h2>Was geprüft wird</h2>
+<ul class="passive">
+  <li>{CHECK}<span>Ein normaler TLS-Verbindungsaufbau wie durch einen Browser: Protokoll, Cipher, Zertifikat.</span></li>
+  <li>{CHECK}<span>Eine einzelne Anfrage, ob der Server hybriden Post-Quanten-Schlüsselaustausch anbietet.</span></li>
+  <li>{CHECK}<span>Keine Inhalte, keine Logins, keine Angriffe. Domain und Ergebnis werden nicht gespeichert.</span></li>
+</ul>
+</div>
+</div>"""
 
 
 PQ_TEXT = {
@@ -255,28 +366,41 @@ def tls_text(version: str) -> str:
     return v
 
 
+AGAIN = '<a class="btn line" href="/">Andere Domain prüfen</a>'
+
+NEXT_STEP = (f'<section class="card next" aria-labelledby="next-h"><div><h2 id="next-h">Ihre Website ist nur ein Teil.</h2>'
+             '<p>Krypto-Inventur für Code, Server und Zertifikate: lokal, bewertet nach BSI TR-02102, mit '
+             'Maßnahmenplan und Nachweis für NIS2.</p></div>'
+             f'<a class="btn primary" href="{SITE}/#pilot">Demo anfragen</a></section>')
+
+
 def result_page(domain: str, r: dict) -> str:
     d = html.escape(domain)
+    head = band(f"Ergebnis für {d}")
     if r.get("reachable") != "yes":
-        return (f"<h1>Ergebnis für {d}</h1><p class='err' role='alert'>Der Server war auf Port 443 nicht "
-                f"erreichbar oder hat den TLS-Verbindungsaufbau abgelehnt.</p>"
-                f"<p><a class='btn' href='/'>Andere Domain prüfen</a></p>")
+        return (head + f"<div class='wrap'><div class='card lift'><p class='err' role='alert'>Der Server war auf "
+                f"Port 443 nicht erreichbar oder hat den TLS-Verbindungsaufbau abgelehnt.</p>"
+                f"<div class='actions'>{AGAIN}</div></div></div>")
     if r.get("intercepted") == "yes":
-        return (f"<h1>Ergebnis für {d}</h1><p class='err' role='alert'>Das Zertifikat stammt offenbar von einem "
-                f"TLS-Inspection-Proxy. Die Messung wäre nicht aussagekräftig und wird deshalb nicht angezeigt.</p>"
-                f"<p><a class='btn' href='/'>Andere Domain prüfen</a></p>")
+        return (head + f"<div class='wrap'><div class='card lift'><p class='err' role='alert'>Das Zertifikat stammt "
+                f"offenbar von einem TLS-Inspection-Proxy. Die Messung wäre nicht aussagekräftig und wird deshalb "
+                f"nicht angezeigt.</p><div class='actions'>{AGAIN}</div></div></div>")
     cls, yes_no, explain = PQ_TEXT.get(r.get("pq_kex"), PQ_TEXT["error"])
     days = r.get("days_to_expiry")
     expiry = html.escape(str(r.get("cert_expires") or ""))
     if isinstance(days, int):
         expiry += f" (in {days} Tagen)" if days >= 0 else " (abgelaufen)"
-    return f"""
-<h1>Ergebnis für {d}</h1>
-<div class="verdict {cls}">
-  <h2>Post-Quanten-Schlüsselaustausch: {yes_no}</h2>
+    return head + f"""
+<div class="wrap">
+<section class="card verdict lift {cls}" aria-labelledby="verdict-h">
+  <div class="ic">{icon(cls)}</div>
+  <div>
+  <h2 id="verdict-h">Post-Quanten-Schlüsselaustausch: {yes_no}</h2>
   <p>{explain}</p>
-</div>
-<h2>Details</h2>
+  </div>
+</section>
+<section class="card" aria-labelledby="details-h">
+<h2 id="details-h">Details</h2>
 <dl>
   <dt>TLS-Version</dt><dd>{tls_text(str(r.get("tls_version") or ""))}</dd>
   <dt>Cipher</dt><dd>{html.escape(str(r.get("cipher") or ""))}</dd>
@@ -286,12 +410,17 @@ def result_page(domain: str, r: dict) -> str:
   <dt>Gültig bis</dt><dd>{expiry}</dd>
   <dt>PQC-Probe</dt><dd>{html.escape(str(r.get("pq_detail") or ""))}</dd>
 </dl>
-<h2>Was heißt das?</h2>
+</section>
+<section class="card" aria-labelledby="meaning-h">
+<h2 id="meaning-h">Was heißt das?</h2>
 <p>RSA und ECC sind heute nicht gebrochen. Für NIS2 und die Fristen von EU und BSI (hohes Risiko bis Ende 2030,
 der Rest weitgehend bis 2035) brauchen Sie aber eine Übersicht, wo überall solche Verfahren eingesetzt werden –
 nicht nur auf der Website, sondern auch in Code, Schlüsseln, Zertifikaten und Abhängigkeiten. Das prüft
 <a href="https://github.com/omega1497/qready">qready</a> lokal auf Ihren Systemen.</p>
-<p><a class="btn" href="/">Andere Domain prüfen</a></p>"""
+<div class="actions">{AGAIN}</div>
+</section>
+{NEXT_STEP}
+</div>"""
 
 
 # ---------------------------------------------------------------- routes
