@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Readiness Index Deutschland 2026 – DAX, MDAX, SDAX</title>
+<meta name="description" content="Wie viele Websites von DAX-, MDAX- und SDAX-Unternehmen unterstützen hybriden Post-Quanten-Schlüsselaustausch? Passive Messung von 160 Websites, Dezember 2026.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#083f4a">
+<link rel="stylesheet" href="style.css">
+<style>
+  .study{max-width:760px;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+  .study h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.15;margin:.3rem 0 1rem}
+  .study h2{margin-top:2.6rem}
+  .study .eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;opacity:.75}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin:1.5rem 0}
+  .kpi{border:1px solid rgba(127,127,127,.3);border-radius:10px;padding:1rem}
+  .kpi b{display:block;font-size:1.9rem;line-height:1.1}
+  .bars{margin:1.2rem 0}
+  .bar{display:grid;grid-template-columns:5.5rem 1fr 7.5rem;align-items:center;gap:.75rem;margin:.55rem 0}
+  .bar .track{background:rgba(127,127,127,.18);border-radius:6px;height:1.4rem;overflow:hidden}
+  .bar .fill{background:#0b5563;height:100%}
+  .bar .v{font-variant-numeric:tabular-nums}
+  table.data{width:100%;border-collapse:collapse;margin:1rem 0;font-variant-numeric:tabular-nums}
+  table.data th,table.data td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid rgba(127,127,127,.25)}
+  table.data td.n{text-align:right}
+  .note{font-size:.92rem;opacity:.85}
+  code{font-size:.9em}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">qready</a>
+  </div>
+</header>
+
+<main class="study" id="inhalt">
+  <p class="eyebrow">Studie · Dezember 2026</p>
+  <h1>Quantum Readiness Index Deutschland: 80 % der DAX-Websites unterstützen bereits Post-Quanten-Schlüsselaustausch</h1>
+
+  <p class="lead">Wir haben die öffentlichen Websites aller Unternehmen aus DAX, MDAX und SDAX passiv geprüft: Bieten sie bereits hybriden Post-Quanten-Schlüsselaustausch an, der Daten gegen „Store now, decrypt later“ schützt?</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>80 %</b>DAX (32 von 40)</div>
+    <div class="kpi"><b>62 %</b>MDAX (31 von 50)</div>
+    <div class="kpi"><b>59 %</b>SDAX (41 von 70)</div>
+    <div class="kpi"><b>0</b>Websites mit Post-Quanten-Zertifikat</div>
+  </div>
+
+  <h2>Die wichtigsten Ergebnisse</h2>
+  <ul>
+    <li><strong>104 von 160 Websites (65 %)</strong> unterstützen hybriden Post-Quanten-Schlüsselaustausch (ML-KEM, z.&nbsp;B. X25519MLKEM768).</li>
+    <li>Je kleiner der Index, desto geringer der Anteil: DAX 80 %, MDAX 62 %, SDAX 59 %.</li>
+    <li>Alle erreichbaren Websites nutzen noch klassische Zertifikate (RSA oder ECDSA). Das ist erwartbar: Öffentliche Zertifizierungsstellen stellen noch keine Post-Quanten-Zertifikate aus.</li>
+    <li>81 von 157 erreichbaren Websites (52 %) nutzen RSA-Zertifikate mit 2048 Bit. BSI TR-02102 empfiehlt für RSA mindestens 3000 Bit.</li>
+    <li>Kein Zertifikat war mit SHA-1 signiert.</li>
+  </ul>
+
+  <h2>Anteil mit hybridem Post-Quanten-Schlüsselaustausch</h2>
+  <div class="bars" role="img" aria-label="DAX 80 Prozent, MDAX 62 Prozent, SDAX 59 Prozent">
+    <div class="bar"><span>DAX</span><span class="track"><span class="fill" style="width:80%;display:block"></span></span><span class="v">80 % (32/40)</span></div>
+    <div class="bar"><span>MDAX</span><span class="track"><span class="fill" style="width:62%;display:block"></span></span><span class="v">62 % (31/50)</span></div>
+    <div class="bar"><span>SDAX</span><span class="track"><span class="fill" style="width:59%;display:block"></span></span><span class="v">59 % (41/70)</span></div>
+  </div>
+
+  <table class="data">
+    <thead><tr><th>Index</th><th class="n">Websites</th><th class="n">erreichbar</th><th class="n">hybrider PQ-Schlüsselaustausch</th><th class="n">RSA-2048-Zertifikat</th></tr></thead>
+    <tbody>
+      <tr><td>DAX</td><td class="n">40</td><td class="n">40</td><td class="n">32 (80 %)</td><td class="n">24</td></tr>
+      <tr><td>MDAX</td><td class="n">50</td><td class="n">49</td><td class="n">31 (62 %)</td><td class="n">24</td></tr>
+      <tr><td>SDAX</td><td class="n">70</td><td class="n">68</td><td class="n">41 (59 %)</td><td class="n">33</td></tr>
+      <tr><td><strong>Gesamt</strong></td><td class="n"><strong>160</strong></td><td class="n"><strong>157</strong></td><td class="n"><strong>104 (65 %)</strong></td><td class="n"><strong>81</strong></td></tr>
+    </tbody>
+  </table>
+  <p class="note">Anteile beziehen sich auf alle Websites des Index; nicht erreichbare Websites zählen als „nicht unterstützt“.</p>
+
+  <h2>Warum das wichtig ist</h2>
+  <p>RSA und ECC sind heute nicht gebrochen. Das aktuelle Risiko heißt „Store now, decrypt later“: Verschlüsselter Datenverkehr, der heute mitgeschnitten wird, könnte später mit einem ausreichend großen Quantencomputer entschlüsselt werden. Deshalb beginnen alle Fahrpläne mit dem Schlüsselaustausch.</p>
+  <p>Das BSI empfiehlt in TR-02102 klassischen Schlüsselaustausch allein nur noch bis Ende 2031. Die EU-Roadmap und die deutsche Leitlinie nennen Ende 2030 für Hochrisiko-Systeme. Seit Dezember 2025 verpflichtet das NIS2-Umsetzungsgesetz rund 30.000 Unternehmen in Deutschland zu Sicherheit nach dem Stand der Technik.</p>
+  <p>Die hohen Werte im DAX gehen oft auf CDNs und Cloud-Anbieter zurück, die den hybriden Schlüsselaustausch standardmäßig aktiviert haben. Der schwierigere Teil der Umstellung steht noch bevor: Zertifikate, Signaturen und alles hinter der Website.</p>
+
+  <h2>Methode</h2>
+  <ul>
+    <li><strong>Stichprobe:</strong> die Hauptwebsite jedes Unternehmens aus DAX (40), MDAX (50) und SDAX (70), Zusammensetzung Stand Anfang Dezember 2026.</li>
+    <li><strong>Messung:</strong> je Website ein normaler TLS-Verbindungsaufbau wie bei einem Browser, plus eine Anfrage, die nur hybride ML-KEM-Gruppen anbietet (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024). Unterstützt der Server eine davon, antwortet er mit einer HelloRetryRequest für diese Gruppe.</li>
+    <li><strong>Werkzeug:</strong> <a href="https://github.com/omega1497/qready">qready</a> (Open Source, Apache-2.0), Befehl <code>qready index &lt;domains.csv&gt;</code>.</li>
+    <li><strong>Zeitraum:</strong> 5. Dezember 2026, gemessen aus einem Netz in Deutschland ohne TLS-Inspektion.</li>
+  </ul>
+
+  <h2>Grenzen</h2>
+  <ul>
+    <li>Nur öffentliche Websites. Über interne Systeme, VPNs, E-Mail oder Anwendungen sagt diese Messung nichts.</li>
+    <li>Gemessen wird, ob der Server hybriden Schlüsselaustausch <em>unterstützt</em>, nicht, was jeder Browser aushandelt. Oft stellt ein vorgeschaltetes CDN die Unterstützung bereit, nicht das Unternehmen selbst.</li>
+    <li>Eine Momentaufnahme. Ergebnisse können sich seither geändert haben.</li>
+    <li>160 Unternehmen sind keine repräsentative Stichprobe für alle Unternehmen in Deutschland.</li>
+  </ul>
+
+  <h2>Ethik und Umgang mit Ergebnissen</h2>
+  <p>Die Messung ist passiv: ein normaler Verbindungsaufbau wie bei jedem Website-Besuch, keine Schwachstellensuche, keine Last. Wir veröffentlichen nur zusammengefasste Ergebnisse, keine Rangliste und keine Namen. Jedes untersuchte Unternehmen kann sein eigenes Ergebnis bei uns anfragen und kommentieren: <a href="mailto:MustafaTouqir@infovistasolutions.com?subject=Quantum%20Readiness%20Index">MustafaTouqir@infovistasolutions.com</a>.</p>
+
+  <h2>Was Unternehmen jetzt tun können</h2>
+  <ol>
+    <li>Website prüfen: Unterstützt sie hybriden Schlüsselaustausch? Ein kostenloser Check: <a href="https://qready-check.onrender.com">qready-check.onrender.com</a>.</li>
+    <li>Eine Krypto-Inventur beginnen: Code, Konfigurationen, Zertifikate, Server, Abhängigkeiten.</li>
+    <li>Bereits unsichere Verfahren zuerst entfernen (MD5, SHA-1, DES/3DES, RC4).</li>
+    <li>Die Fristen 2030/2031/2035 in die Planung aufnehmen.</li>
+  </ol>
+
+  <p class="note">Autor: Mustafa Touqir, Krefeld. Fragen, Korrekturen und Anmerkungen gern per E-Mail. Änderungen an dieser Seite werden hier vermerkt.</p>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p><a href="index.html">Startseite</a> · <a href="index.html#impressum">Impressum</a> · <a href="index.html#datenschutz">Datenschutz</a></p>
+  </div>
+</footer>
+</body>
+</html>
