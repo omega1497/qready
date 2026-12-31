@@ -63,8 +63,9 @@ def _write_plan(out: Path, plan: dict, target: str) -> None:
               help="Include findings in test/example code (they get low priority).")
 @click.option("--ai", "use_ai", is_flag=True, help="Generate an AI migration plan (needs ANTHROPIC_API_KEY).")
 @click.option("--no-paths", is_flag=True, help="With --ai: do not send file paths to the AI.")
-@click.option("--policy", type=click.Choice(["none", "bsi"]), default="none", show_default=True,
-              help="Assess findings against a policy (bsi = BSI TR-02102, German summary in bsi-report.md).")
+@click.option("--policy", type=click.Choice(["none", "bsi", "us"]), default="none", show_default=True,
+              help="Assess findings against a policy (bsi = BSI TR-02102, German; "
+                   "us = NIST with CNSA 2.0 column, English us-report.html).")
 @click.option("--fail-on", type=click.Choice(["none", "broken", "quantum-vulnerable"]), default="none",
               show_default=True, help="Exit code 1 if such findings exist outside tests (for CI).")
 def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_paths, policy, fail_on):
@@ -74,8 +75,13 @@ def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_path
     findings = prioritise(findings)
     summary = summarise(findings)
     from .fixplan import build_plan
-    plan = build_plan(findings)
-    for f, fix in zip(findings, plan["per_finding"]):
+    # The fix plan carries BSI deadlines, so it must not leak into US deliverables.
+    plan = build_plan(findings) if policy != "us" else None
+    us = None
+    if policy == "us":
+        from . import uspolicy
+        us = uspolicy.assess_all(findings)
+    for f, fix in zip(findings, plan["per_finding"] if plan else []):
         if fix:
             f.extra["fix"] = {k: fix[k] for k in ("fix_rule", "tier", "frist")}
 
@@ -107,6 +113,15 @@ def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_path
         click.echo(f"BSI TR-02102: not recommended {c.get('not-recommended', 0)}, "
                    f"acceptable until 2031 {c.get('acceptable-until-2031', 0)}, "
                    f"until 2035 {c.get('acceptable-until-2035', 0)}, recommended {c.get('recommended', 0)}", err=True)
+    if us is not None:
+        (out / "us-report.md").write_text(uspolicy.to_markdown(target, us), encoding="utf-8")
+        (out / "us-report.html").write_text(uspolicy.to_html(target, summary["score"], us), encoding="utf-8")
+        us_summary = uspolicy.summary(us)
+        (out / "us-policy.json").write_text(json.dumps({"summary": us_summary, "assessments": us}, indent=2),
+                                            encoding="utf-8")
+        c = us_summary["counts"]
+        click.echo(f"US policy: replace now {c['replace-now']}, migrate by 2030 {c['transition-2030']}, "
+                   f"review {c['review']}, acceptable {c['acceptable']}", err=True)
     (out / "report.md").write_text(md, encoding="utf-8")
     (out / "report.html").write_text(to_html(target, findings, summary, ai_plan))
 
@@ -116,7 +131,7 @@ def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_path
                f"weakened: {s.get('weakened', 0)}  quantum-safe: {s.get('quantum-safe', 0)}")
     for g in summary["plan"][:5]:
         click.echo(f"  -> {g['algorithm']}: {g['count']} uses in {len(g['files'])} files (priority {g['max_priority']})")
-    click.echo(f"\nReports written to {out}/ (report.html, report.md, cbom.json, findings.json" + (", bsi-report.html, fix-plan.md" if policy == "bsi" else "") + ")")
+    click.echo(f"\nReports written to {out}/ (report.html, report.md, cbom.json, findings.json" + (", bsi-report.html, fix-plan.md" if policy == "bsi" else ", us-report.html, us-report.md, us-policy.json" if policy == "us" else "") + ")")
 
     if fail_on != "none":
         bad = {"broken"} if fail_on == "broken" else {"broken", "quantum-vulnerable"}
