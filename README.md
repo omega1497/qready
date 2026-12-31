@@ -67,6 +67,17 @@ Rates every finding against BSI TR-02102-1/-2/-4 (version 2026-01): not recommen
 (classical key agreement), until end of 2035 (classical signatures), hybrid only, or recommended, each with chapter and page.
 Writes a German summary to `bsi-report.md`. Automated technical assessment, not a certification or legal advice.
 
+## US mode (NIST, CNSA 2.0)
+
+```bash
+qready scan path/to/repo --tls example.com --policy us
+```
+
+Writes an English, printable `us-report.html` (plus `us-report.md` and `us-policy.json`): what to replace now, what to
+migrate by the end of 2030, and a separate column showing what meets CNSA 2.0 for US national security systems.
+Transition dates (NIST IR 8547, Executive Order 14412) are based on secondary sources; confirm them in the primary
+documents. Not a certification, not proof of FIPS or CMMC compliance, and FIPS 140 module validation is not checked.
+
 ## Maßnahmenplan / `qready plan`
 
 ```bash
