@@ -49,11 +49,11 @@ RULES: list[Rule] = [
        r"rsa\.GenerateKey|generateKeyPair(Sync)?\(\s*['\"]rsa|RSA_generate_key(_ex)?|EVP_PKEY_RSA|"
        r"new\s+RSACryptoServiceProvider|RSA\.Create|Cipher\.getInstance\(\s*\"RSA|"
        r"RSA/ECB|PKCS1_OAEP|PKCS1_v1_5|padding\.OAEP|rsa\.PublicKey|rsa\.PrivateKey|RsaKey|"
-       r"rsa::RsaPrivateKey|ssh-rsa|ssh_host_rsa_key|RSA_PKCS1|RS256|RS384|RS512|PS256|PS384|PS512)\b",
+       r"rsa::RsaPrivateKey|(SHA-?\d+|MD5)withRSA|ssh-rsa|ssh_host_rsa_key|RSA_PKCS1|RS256|RS384|RS512|PS256|PS384|PS512)\b",
        note="RSA is broken by Shor's algorithm. Migrate key exchange to hybrid ML-KEM, signatures to ML-DSA."),
     _r("ecdsa", "ECDSA", "signature", QV,
        r"\b(ec\.generate_private_key|ECDSA|ecdsa\.GenerateKey|SigningKey\.generate|"
-       r"KeyPairGenerator\.getInstance\(\s*\"EC\"|secp256r1|secp384r1|secp521r1|prime256v1|"
+       r"KeyPairGenerator\.getInstance\(\s*\"EC(?=\")|SHA-?\d+withECDSA|secp256r1|secp384r1|secp521r1|prime256v1|"
        r"SECP256R1|SECP384R1|SECP521R1|secp256k1|SECP256K1|P-256|P-384|P-521|ES256|ES384|ES512|"
        r"ecdsa-sha2-nistp\d+|EVP_PKEY_EC|elliptic\.P256|elliptic\.P384)\b",
        note="Elliptic-curve signatures are broken by Shor's algorithm. Plan migration to ML-DSA (FIPS 204) in hybrid mode."),
@@ -74,15 +74,26 @@ RULES: list[Rule] = [
 
     # ---- Already broken today ----
     _r("md5", "MD5", "hash", BROKEN,
-       r"\b(hashlib\.md5|MD5\.new|MessageDigest\.getInstance\(\s*\"MD5|createHash\(\s*['\"]md5|"
-       r"md5\.New|md5\.Sum|MD5_Init|EVP_md5|MD5\.Create|md5WithRSAEncryption)\b",
+       r"\b(hashlib\.md5|hashes\.MD5|MD5\.new|MessageDigest\.getInstance\(\s*\"MD5|create(Hash|Hmac)\(\s*['\"`]md5|"
+       r"md5\.New|md5\.Sum|MD5_Init|EVP_md5|MD5\.(Create|HashData)|MD5CryptoServiceProvider|md5WithRSAEncryption|"
+       r"MD5withRSA|DigestUtils\.md5\w*|Digest::MD5|Digest\.new\(\s*['\"]MD5|Md5::new|md5::compute|Insecure\.MD5|CC_MD5)\b",
        note="MD5 is broken (collisions). Replace with SHA-256 or SHA-3."),
     _r("sha1", "SHA-1", "hash", BROKEN,
-       r"\b(hashlib\.sha1|SHA1\.new|MessageDigest\.getInstance\(\s*\"SHA-?1(?=\")|createHash\(\s*['\"]sha1|"
-       r"sha1\.New|sha1\.Sum|SHA1_Init|EVP_sha1|SHA1\.Create|sha1WithRSAEncryption|hashes\.SHA1)\b",
+       r"\b(hashlib\.sha1|SHA1\.new|MessageDigest\.getInstance\(\s*\"SHA(-?1)?(?=\")|create(Hash|Hmac)\(\s*['\"`]sha1|"
+       r"sha1\.New|sha1\.Sum|SHA1_Init|EVP_sha1|SHA1\.(Create|HashData)|SHA1(CryptoServiceProvider|Managed)|"
+       r"sha1WithRSAEncryption|hashes\.SHA1|SHA-?1with(RSA|ECDSA|DSA)|DigestUtils\.sha1\w*|Digest::SHA1|"
+       r"Digest\.new\(\s*['\"]SHA1|Sha1::new|Insecure\.SHA1|CC_SHA1)\b",
+       note="SHA-1 is broken for signatures/collisions. Replace with SHA-256 or SHA-3."),
+    # PHP's built-in functions: not methods ($x->md5), not definitions
+    _r("md5", "MD5", "hash", BROKEN,
+       r"(?<![\w$>:\\])(?<!function )(md5(_file)?\(|(hash|hash_hmac|openssl_digest)\([^)]*['\"]md5['\"])", ext={".php"},
+       note="MD5 is broken (collisions). Replace with SHA-256 or SHA-3."),
+    _r("sha1", "SHA-1", "hash", BROKEN,
+       r"(?<![\w$>:\\])(?<!function )(sha1(_file)?\(|(hash|hash_hmac|openssl_digest)\([^)]*['\"]sha1['\"])", ext={".php"},
        note="SHA-1 is broken for signatures/collisions. Replace with SHA-256 or SHA-3."),
     _r("des", "DES/3DES", "block-cipher", BROKEN,
-       r"\b(DES\.new|DES3\.new|TripleDES|DESede|des-ede3|des-cbc3?|EVP_des_|algorithms\.TripleDES|3DES)\b",
+       r"\b(DES\.new|DES3\.new|TripleDES|DESede|des-ede3|des-cbc3?|EVP_des_\w+|3DES|DES\.Create|(Triple)?DESCryptoServiceProvider|"
+       r"des\.New(TripleDES)?Cipher|(Cipher|KeyGenerator|SecretKeyFactory)\.getInstance\(\s*\"DES)\b",
        note="DES/3DES are obsolete. Replace with AES-256-GCM."),
     _r("rc4", "RC4", "stream-cipher", BROKEN,
        r"\b(ARC4|RC4|arcfour|EVP_rc4)\b",

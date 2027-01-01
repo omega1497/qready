@@ -26,6 +26,8 @@ REMEDIATION = {
     "SHA-1": "Replace with SHA-256/SHA-3 immediately (already broken for signatures).",
     "DES/3DES": "Replace with AES-256-GCM.",
     "RC4": "Replace with AES-256-GCM or ChaCha20-Poly1305.",
+    **dict.fromkeys(("SSLv2", "SSLv3", "TLSv1", "TLSv1.1"),
+                    "Disable this protocol version; allow TLS 1.2 and TLS 1.3 only."),
     "AES-ECB": "Use an authenticated mode: AES-256-GCM.",
     "AES-128": "Upgrade to AES-256 for data that must stay confidential beyond ~2035.",
 }

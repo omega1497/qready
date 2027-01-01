@@ -13,7 +13,7 @@ COLOR = {"broken": "#b42318", "quantum-vulnerable": "#c4320a", "weakened": "#b54
 
 
 def to_markdown(target: str, findings: list[Finding], summary: dict, ai_plan: str | None = None,
-                top: int = 30) -> str:
+                top: int = 30, coverage: dict | None = None) -> str:
     today = dt.date.today().isoformat()
     s = summary["by_status"]
     lines = [
@@ -45,6 +45,10 @@ def to_markdown(target: str, findings: list[Finding], summary: dict, ai_plan: st
         loc = f"{f.location}:{f.line}" if f.line else f.location
         ev = f.snippet.replace("|", "\\|")[:90]
         lines.append(f"| {f.priority} | {f.algorithm} | {LABEL.get(f.status, f.status)} | `{loc}` | `{ev}` |")
+    if coverage:
+        from .readiness import coverage_lines
+        lines += ["", "## Not scanned", "", f"{coverage['files_scanned']} files were checked."]
+        lines += [f"- {x}" for x in coverage_lines(coverage)]
     lines += ["", "---", "Deadlines: EU PQC roadmap and German BSI guideline - high-risk systems "
               "quantum-safe by end of 2030, the rest largely by 2035. Inventory is the first required step."]
     return "\n".join(lines) + "\n"
