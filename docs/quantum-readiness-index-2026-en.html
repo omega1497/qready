@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Readiness Index Germany 2026: DAX, MDAX, SDAX</title>
+<meta name="description" content="How many websites of DAX, MDAX and SDAX companies support hybrid post-quantum key exchange? A passive measurement of 160 websites, December 2026.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#083f4a">
+<link rel="alternate" hreflang="de" href="quantum-readiness-index-2026.html">
+<link rel="alternate" hreflang="en" href="quantum-readiness-index-2026-en.html">
+<link rel="stylesheet" href="style.css">
+<style>
+  .study{max-width:760px;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+  .study h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.15;margin:.3rem 0 1rem}
+  .study h2{margin-top:2.6rem}
+  .study .eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;opacity:.75}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin:1.5rem 0}
+  .kpi{border:1px solid rgba(127,127,127,.3);border-radius:10px;padding:1rem}
+  .kpi b{display:block;font-size:1.9rem;line-height:1.1}
+  .bars{margin:1.2rem 0}
+  .study .bar{height:auto;overflow:visible;background:none;border-radius:0;display:grid;grid-template-columns:5.5rem 1fr 7.5rem;align-items:center;gap:.75rem;margin:.55rem 0}
+  .study .bar .track{display:block;background:rgba(127,127,127,.18);border-radius:6px;height:1.4rem;overflow:hidden}
+  .study .bar .fill{background:#0b5563;height:100%}
+  .study .bar .v{font-variant-numeric:tabular-nums}
+  table.data{width:100%;border-collapse:collapse;margin:1rem 0;font-variant-numeric:tabular-nums}
+  table.data th,table.data td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid rgba(127,127,127,.25)}
+  table.data td.n{text-align:right}
+  .note{font-size:.92rem;opacity:.85}
+  code{font-size:.9em}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="en.html">qready</a>
+  </div>
+</header>
+
+<main class="study" id="content">
+  <p class="eyebrow">Study · December 2026 · <a href="quantum-readiness-index-2026.html" hreflang="de" lang="de">Deutsch</a></p>
+  <h1>Quantum Readiness Index Germany: 80% of DAX websites already support post-quantum key exchange</h1>
+
+  <p class="lead">We passively checked the public websites of all companies in Germany's DAX, MDAX and SDAX stock indices. Do they offer hybrid post-quantum key exchange, which protects data against "store now, decrypt later"?</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>80%</b>DAX (32 of 40)</div>
+    <div class="kpi"><b>62%</b>MDAX (31 of 50)</div>
+    <div class="kpi"><b>59%</b>SDAX (41 of 70)</div>
+    <div class="kpi"><b>0</b>websites with a post-quantum certificate</div>
+  </div>
+
+  <h2>Key findings</h2>
+  <ul>
+    <li><strong>104 of 160 websites (65%)</strong> support hybrid post-quantum key exchange (ML-KEM, e.g. X25519MLKEM768).</li>
+    <li>Support falls with company size: DAX (largest companies) 80%, MDAX (mid caps) 62%, SDAX (small caps) 59%.</li>
+    <li>All reachable websites still use classical certificates (RSA or ECDSA). That is expected, because public certificate authorities do not issue post-quantum certificates yet.</li>
+    <li>81 of 157 reachable websites (52%) use 2048-bit RSA certificates. Germany's Federal Office for Information Security (BSI) recommends at least 3000 bits for RSA in its guideline TR-02102.</li>
+    <li>No certificate was signed with SHA-1.</li>
+  </ul>
+
+  <h2>Share with hybrid post-quantum key exchange</h2>
+  <div class="bars" role="img" aria-label="DAX 80 percent, MDAX 62 percent, SDAX 59 percent">
+    <div class="bar"><span>DAX</span><span class="track"><span class="fill" style="width:80%;display:block"></span></span><span class="v">80% (32/40)</span></div>
+    <div class="bar"><span>MDAX</span><span class="track"><span class="fill" style="width:62%;display:block"></span></span><span class="v">62% (31/50)</span></div>
+    <div class="bar"><span>SDAX</span><span class="track"><span class="fill" style="width:59%;display:block"></span></span><span class="v">59% (41/70)</span></div>
+  </div>
+
+  <div style="overflow-x:auto">
+  <table class="data">
+    <thead><tr><th>Index</th><th class="n">Websites</th><th class="n">Reachable</th><th class="n">Hybrid PQ key exchange</th><th class="n">RSA-2048 certificate</th></tr></thead>
+    <tbody>
+      <tr><td>DAX</td><td class="n">40</td><td class="n">40</td><td class="n">32 (80%)</td><td class="n">24</td></tr>
+      <tr><td>MDAX</td><td class="n">50</td><td class="n">49</td><td class="n">31 (62%)</td><td class="n">24</td></tr>
+      <tr><td>SDAX</td><td class="n">70</td><td class="n">68</td><td class="n">41 (59%)</td><td class="n">33</td></tr>
+      <tr><td><strong>Total</strong></td><td class="n"><strong>160</strong></td><td class="n"><strong>157</strong></td><td class="n"><strong>104 (65%)</strong></td><td class="n"><strong>81</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Key exchange percentages are based on all websites in the index; unreachable websites count as "not supported".</p>
+
+  <h2>Why this matters</h2>
+  <p>RSA and ECC are not broken today. The current risk is "store now, decrypt later": encrypted traffic recorded today could be decrypted later with a sufficiently large quantum computer. That is why migration roadmaps start with key exchange.</p>
+  <p>In TR-02102, the BSI recommends classical key exchange on its own only until the end of 2031. The EU roadmap and the German guideline name the end of 2030 for high-risk systems. Since December 2025, Germany's law implementing the EU NIS2 directive has required around 30,000 companies to maintain state-of-the-art security.</p>
+  <p>The high DAX figures are often due to CDNs and cloud providers that have enabled hybrid key exchange by default. The harder part of the migration is still ahead: certificates, signatures and everything behind the website.</p>
+
+  <h2>Method</h2>
+  <ul>
+    <li><strong>Sample:</strong> the main website of every company in the DAX (40), MDAX (50) and SDAX (70), as composed in early December 2026.</li>
+    <li><strong>Measurement:</strong> for each website, one normal TLS connection as a browser would make, plus one request offering only hybrid ML-KEM groups (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024). A server that supports one of them answers with a HelloRetryRequest for that group.</li>
+    <li><strong>Tool:</strong> <a href="https://github.com/omega1497/qready">qready</a> (open source, Apache-2.0), command <code>qready index &lt;domains.csv&gt;</code>.</li>
+    <li><strong>Date:</strong> 5 December 2026, measured from a network in Germany without TLS inspection.</li>
+  </ul>
+
+  <h2>Limitations</h2>
+  <ul>
+    <li>Public websites only. This measurement says nothing about internal systems, VPNs, email or applications.</li>
+    <li>It shows whether the server <em>supports</em> hybrid key exchange, not what every browser negotiates. Often a CDN in front of the website provides the support, not the company itself.</li>
+    <li>It is a snapshot. Results may have changed since.</li>
+    <li>These 160 companies are not a representative sample of all companies in Germany.</li>
+  </ul>
+
+  <h2>Ethics and handling of results</h2>
+  <p>The measurement is passive: a normal connection like any website visit, no vulnerability scanning and no load. We publish only aggregated results, with no ranking and no names. Any company in the study can ask us for its own result and comment on it: <a href="mailto:MustafaTouqir@infovistasolutions.com?subject=Quantum%20Readiness%20Index">MustafaTouqir@infovistasolutions.com</a>.</p>
+
+  <h2>What companies can do now</h2>
+  <ol>
+    <li>Check your website: does it support hybrid key exchange? Free check (in German): <a href="https://qready-check.onrender.com">qready-check.onrender.com</a>.</li>
+    <li>Start a cryptographic inventory: code, configurations, certificates, servers and dependencies.</li>
+    <li>Remove methods that are already insecure first (MD5, SHA-1, DES/3DES, RC4).</li>
+    <li>Add the 2030, 2031 and 2035 deadlines to your planning.</li>
+  </ol>
+
+  <p class="note">Author: Mustafa Touqir, Krefeld, Germany. Questions, corrections and comments are welcome by email. Changes to this page will be noted here. The <a href="quantum-readiness-index-2026.html" hreflang="de" lang="de">German version</a> is the original.</p>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p><a href="en.html">Home</a> · <a href="en.html#imprint">Imprint</a> · <a href="en.html#privacy">Privacy</a></p>
+  </div>
+</footer>
+</body>
+</html>
