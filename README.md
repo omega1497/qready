@@ -67,6 +67,23 @@ Rates every finding against BSI TR-02102-1/-2/-4 (version 2026-01): not recommen
 (classical key agreement), until end of 2035 (classical signatures), hybrid only, or recommended, each with chapter and page.
 Writes a German summary to `bsi-report.md`. Automated technical assessment, not a certification or legal advice.
 
+## Quantum Readiness Report (English, client-ready)
+
+```bash
+qready report path/to/repo --tls example.com --company "Example Inc." --ai
+```
+
+A printable report with a management summary, a roadmap and plain-language explanations.
+[See a sample](https://omega1497.github.io/qready/sample-readiness-report.html).
+
+- The rules engine finds and rates everything. With `--ai`, Claude drafts the texts, effort estimates and order within
+  each urgency level. Output that does not match the findings is rejected.
+- The AI receives algorithm names, ratings and counts: no source code, keys, file names, host names or company name.
+- Review `explanations.json`, edit it, and rebuild the report with `--explanations explanations.json`.
+- `--findings findings.json` builds the report from an earlier scan, so the scanned files can stay where they are.
+- `--ai` needs Python 3.10+, `pip install 'qready[ai] @ git+https://github.com/omega1497/qready'` and an
+  `ANTHROPIC_API_KEY`. Without `--ai` the report is created locally without explanations.
+
 ## US mode (NIST, CNSA 2.0)
 
 ```bash

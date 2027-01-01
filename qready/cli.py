@@ -167,6 +167,64 @@ def plan(path, tls_targets, ssh_targets, out_dir, include_tests, openssl_version
 
 
 @main.command()
+@click.argument("path", type=click.Path(exists=True), required=False)
+@click.option("--tls", "tls_targets", multiple=True, help="host[:port] to check live TLS (repeatable)")
+@click.option("--ssh", "ssh_targets", multiple=True, help="host[:port] to check a live SSH server (repeatable)")
+@click.option("--findings", "findings_file", type=click.Path(exists=True, dir_okay=False),
+              help="Build the report from a findings.json instead of scanning, e.g. one sent by a customer.")
+@click.option("--company", default=None, help="Name on the report (default: the scan target).")
+@click.option("--ai", "use_ai", is_flag=True,
+              help="Let Claude draft the explanations. Sends algorithm names, ratings and counts only.")
+@click.option("--explanations", type=click.Path(exists=True, dir_okay=False),
+              help="Use a reviewed explanations.json from an earlier --ai run instead of calling the AI.")
+@click.option("--notice", default="", help="Extra note at the top, e.g. for a sample report.")
+@click.option("--out", "out_dir", type=click.Path(), default="qready-readiness", show_default=True)
+def report(path, tls_targets, ssh_targets, findings_file, company, use_ai, explanations, notice, out_dir):
+    """Write a client-ready Quantum Readiness Report (English, NIST-aligned)."""
+    from . import readiness, uspolicy
+    if use_ai and explanations:
+        raise click.UsageError("Use either --ai or --explanations")
+    if findings_file:
+        if path or tls_targets or ssh_targets:
+            raise click.UsageError("Use either --findings or a scan target")
+        from .models import Finding
+        try:
+            findings = [Finding(**d) for d in json.loads(Path(findings_file).read_text(encoding="utf-8"))]
+        except (TypeError, ValueError) as e:
+            raise click.ClickException(f"Not a qready findings file: {e}")
+        target = Path(findings_file).resolve().parent.name
+    else:
+        findings, target = _collect(path, tls_targets, ssh_targets, True)
+    findings = prioritise(findings)
+    score = summarise(findings)["score"]
+    assessments = uspolicy.assess_all(findings)
+    rows = readiness.items(assessments)
+    texts = None
+    try:
+        if explanations:
+            texts = readiness.check_explanations(json.loads(Path(explanations).read_text(encoding="utf-8")), rows)
+        elif use_ai and rows:
+            from .ai import explain
+            click.echo("Drafting explanations with AI ...", err=True)
+            texts = explain(rows, uspolicy.summary(assessments)["counts"])
+    except (RuntimeError, ValueError) as e:
+        raise click.ClickException(f"Explanations not usable: {e}")
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    if texts:
+        (out / "explanations.json").write_text(json.dumps(texts, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out / "cbom.json").write_text(json.dumps(to_cbom(findings, target, None), indent=2), encoding="utf-8")
+    (out / "findings.json").write_text(json.dumps([f.to_dict() for f in findings], indent=2), encoding="utf-8")
+    (out / "readiness-report.html").write_text(
+        readiness.to_html(company or target, score, assessments, texts, ai_used=bool(texts), notice=notice),
+        encoding="utf-8")
+    click.echo(f"Report written to {out}/readiness-report.html")
+    if use_ai and texts:
+        click.echo(f"Review {out}/explanations.json before sending the report. After editing it, run again with "
+                   f"--explanations {out}/explanations.json")
+
+
+@main.command()
 @click.argument("domains_file", type=click.Path(exists=True))
 @click.option("--out", "out_dir", type=click.Path(), default="qready-index", show_default=True)
 @click.option("--title", default="Quantum Readiness Index", show_default=True)

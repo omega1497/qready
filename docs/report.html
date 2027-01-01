@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Readiness Report: what to fix, in plain English | qready</title>
+<meta name="description" content="Find weak and quantum-vulnerable encryption in your servers and code. A fixed-price report with a management summary, a prioritized plan and plain-language explanations. From $250.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#083f4a">
+<link rel="stylesheet" href="style.css">
+<style>
+  .rr-hero{padding:4rem 0 3.5rem;background:var(--petrol-deep);color:#fff}
+  .rr-hero .wrap>*{max-width:46rem}
+  .rr-hero h1{font-size:clamp(2.1rem,5vw,3.4rem);line-height:1.08;margin:0 0 1rem}
+  .rr-hero .lead{color:#d5e5e8;margin:0 0 1.6rem}
+  .rr-hero .actions{display:flex;flex-wrap:wrap;gap:.75rem}
+  .rr{padding:3.5rem 0}
+  .rr h2{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.2;margin:0 0 1rem}
+  .excerpt+.prose{margin-top:1.4rem} .excerpt{border:1px solid var(--line);border-radius:10px;padding:1.4rem 1.5rem;max-width:46rem}
+  .excerpt h3{margin:0 0 .5rem;font-size:1.15rem} .excerpt p{margin:.6rem 0 0}
+  .now{display:inline-block;background:var(--red-bg);color:var(--red);font-weight:600;font-size:.85rem;border-radius:4px;padding:.15rem .5rem}
+  .rr dl{max-width:46rem;margin:0} .rr dt{font-weight:700;margin-top:1.4rem} .rr dd{margin:.3rem 0 0}
+  .rr .prose{max-width:46rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0b5563"/><circle cx="14.5" cy="14.5" r="7" fill="none" stroke="#fff" stroke-width="3"/><path d="M19.5 19.5 25 25" stroke="#f2c230" stroke-width="3.5" stroke-linecap="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol></defs></svg>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="en.html"><svg aria-hidden="true"><use href="#i-mark"/></svg>qready</a>
+  </div>
+</header>
+
+<main id="content">
+  <section class="rr-hero">
+    <div class="wrap">
+      <h1>Know which encryption to fix first</h1>
+      <p class="lead">The Quantum Readiness Report finds weak and quantum-vulnerable cryptography in your servers and code, and explains in plain English what to do about it. Fixed price, no subscription.</p>
+      <div class="actions">
+        <a class="btn primary" href="#prices">See prices</a>
+        <a class="btn ghost" href="sample-readiness-report.html">Read a sample report</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="rr">
+    <div class="wrap">
+      <h2>A finding your whole team can read</h2>
+      <p class="prose">Most scanners stop at a list of algorithm names. Every finding in this report says what it means, why it matters and what to do first. This one is from the sample:</p>
+      <div class="excerpt">
+        <h3>RSA private key stored with the files</h3>
+        <span class="now">Replace now</span>
+        <p>This is a secret key that proves a system's identity. It is stored with the scanned files instead of being protected separately.</p>
+        <p><b>Why it matters:</b> Anyone with access to the files, including old copies and backups, could impersonate the system that uses it.</p>
+        <p><b>First step:</b> Issue a new key and certificate, install them only where they are needed, then remove the old key from the files.</p>
+      </div>
+      <p class="prose">You also get a short summary for management, a readiness score, a roadmap and a reference to the NIST publication behind each rating, where one applies.</p>
+    </div>
+  </section>
+
+  <section class="rr fog">
+    <div class="wrap">
+      <h2>Why look at this now</h2>
+      <p class="prose">Traffic recorded today could be decrypted once quantum computers are powerful enough. In our <a href="quantum-readiness-index-2026-en.html">study of 160 listed German companies</a>, 65% of websites already supported post-quantum key exchange. NIST plans to phase out today's public-key algorithms between 2030 and 2035. Finding out where you use them is the first step, and it often turns up problems that need fixing today.</p>
+    </div>
+  </section>
+
+  <section id="prices" class="pricing">
+    <div class="wrap">
+      <div class="section-head"><h2>Prices</h2></div>
+      <ul class="plans" role="list" aria-label="Prices">
+        <li class="price-card">
+          <div class="plan-head"><h3>Snapshot</h3></div>
+          <p class="amount"><b>$250</b></p>
+          <p class="terms">Your public servers, seen from outside</p>
+          <ul class="features"><li><svg aria-hidden="true"><use href="#i-check"/></svg>Up to 5 websites or SSH servers</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Full report with AI-drafted explanations</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>About 3 business days</li></ul>
+          <a class="btn outline" href="mailto:MustafaTouqir@infovistasolutions.com?subject=Order%3A%20Snapshot&amp;body=Company%3A%0ACountry%3A%0AWebsites%20or%20SSH%20servers%20%28up%20to%205%29%3A%0APreferred%20start%3A%0A%0AI%20confirm%20that%20we%20own%20these%20systems%20or%20are%20authorized%20to%20have%20them%20checked.">Order Snapshot</a>
+        </li>
+        <li class="price-card featured">
+          <div class="plan-head"><h3>Report</h3></div>
+          <p class="amount"><b>$600</b></p>
+          <p class="terms">One codebase or server setup, plus public servers</p>
+          <ul class="features"><li><svg aria-hidden="true"><use href="#i-check"/></svg>One repository or set of configuration files</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Up to 10 websites or SSH servers</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Full report with AI-drafted explanations</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Cryptographic inventory as a CycloneDX CBOM</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>About 5 business days</li></ul>
+          <a class="btn primary" href="mailto:MustafaTouqir@infovistasolutions.com?subject=Order%3A%20Report&amp;body=Company%3A%0ACountry%3A%0AWhat%20should%20be%20checked%3A%0APreferred%20start%3A%0A%0AI%20confirm%20that%20we%20own%20these%20systems%20or%20are%20authorized%20to%20have%20them%20checked.">Order Report</a>
+        </li>
+        <li class="price-card">
+          <div class="plan-head"><h3>Pilot</h3></div>
+          <p class="amount"><b>$1,500</b></p>
+          <p class="terms">One environment, with support</p>
+          <ul class="features"><li><svg aria-hidden="true"><use href="#i-check"/></svg>Everything in Report</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Help with running the scan</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>60-minute results call</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>One re-check after your first fixes</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>About 2 weeks</li></ul>
+          <a class="btn outline" href="mailto:MustafaTouqir@infovistasolutions.com?subject=Order%3A%20Pilot&amp;body=Company%3A%0ACountry%3A%0AEnvironment%20to%20check%3A%0APreferred%20start%3A%0A%0AI%20confirm%20that%20we%20own%20these%20systems%20or%20are%20authorized%20to%20have%20them%20checked.">Order Pilot</a>
+        </li>
+      </ul>
+      <div class="pricing-notes"><p>For businesses. Prices exclude any taxes that apply. Delivery times start when we have everything needed for the check.</p></div>
+    </div>
+  </section>
+
+  <section class="rr fog">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <dl><dt>Is it safe to let you scan our systems?</dt><dd>You can run the open-source scanner yourself and send us only the findings file. It lists algorithms, file names and line numbers, and short excerpts of the matching lines, so look through it first. Checks of public servers are ordinary connections, with no attacks and no logins. We only check systems you own or are authorized to have checked.</dd><dt>What does the AI do, and what does it see?</dt><dd>A rules engine finds and rates every item. The AI then drafts the summary, explanations and effort estimates. It receives algorithm names, ratings and counts through the Claude API from Anthropic, a US company. It does not receive source code, keys, file names, host names or your company name. A person reviews every report before you get it. You can also order a report without AI.</dd><dt>Does this make us compliant?</dt><dd>No. It is a technical assessment, not a certification, and not proof of FIPS, CMMC or CNSA compliance. It gives you an inventory and a plan, which are the usual first steps.</dd><dt>Can the scan miss something?</dt><dd>Yes. Detection is based on patterns, so it can miss cryptography or misclassify it. The report says so, and anything unclear is marked for review.</dd><dt>Can IT providers and consultants use it for their clients?</dt><dd>Yes. Write to us if you would like to order several reports or use your own branding.</dd><dt>How do we pay?</dt><dd>You email your order, we confirm the scope and send an invoice. For businesses only. Prices are in US dollars and exclude any taxes that apply.</dd></dl>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p><a href="en.html">Home</a> · <a href="mailto:MustafaTouqir@infovistasolutions.com">MustafaTouqir@infovistasolutions.com</a> · <a href="https://github.com/omega1497/qready">Source code</a> · <a href="en.html#imprint">Imprint</a> · <a href="en.html#privacy">Privacy</a></p>
+  </div>
+</footer>
+</body>
+</html>
