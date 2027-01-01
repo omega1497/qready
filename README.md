@@ -43,13 +43,14 @@ Output of `qready scan` in `qready-report/`:
 | `report.html` | Readiness score (0-100, A-F), migration plan, top findings |
 | `report.md` | Same as Markdown (paste into tickets/wiki) |
 | `cbom.json` | CycloneDX 1.6 CBOM (works with Dependency-Track etc.) |
-| `findings.json` | Raw findings for your own tooling |
+| `findings.json` | Raw findings for your own tooling, including the matching source lines |
+| `coverage.json` | Files and folders that were not scanned |
 
 ## What it detects
 
 | Status | Examples | Meaning |
 |---|---|---|
-| broken | MD5, SHA-1, DES/3DES, RC4, AES-ECB, DSA, RSA < 2048 | Fix now, independent of quantum |
+| broken | MD5, SHA-1, DES/3DES, RC4, AES-ECB, DSA, RSA < 2048, TLS 1.0/1.1 in server settings | Fix now, independent of quantum |
 | quantum-vulnerable | RSA, ECDSA, EdDSA, ECDH/X25519, DH, RS256/ES256 JWT, ssh-rsa | Broken by Shor's algorithm |
 | weakened | AES-128 | Grover halves security; prefer AES-256 |
 | quantum-safe | ML-KEM, ML-DSA, SLH-DSA, AES-256, X25519MLKEM768 | Good |
@@ -81,6 +82,13 @@ A printable report with a management summary, a roadmap and plain-language expla
 - The AI receives algorithm names, ratings and counts: no source code, keys, file names, host names or company name.
 - Review `explanations.json`, edit it, and rebuild the report with `--explanations explanations.json`.
 - `--findings findings.json` builds the report from an earlier scan, so the scanned files can stay where they are.
+  The `findings.json` written by `qready report` contains file names, line numbers, certificate names
+  and SSH settings, but no lines of source code. Send
+  `coverage.json` with it, so that the report can list what was not scanned.
+- **Supplier Evidence Pack:** add `--questions questions.txt` (one customer question per line) and AI also drafts the
+  answers. The questions are sent as written, so remove names first. Edit `answers.json`, then rebuild with
+  `--explanations explanations.json --answers answers.json --reviewed-by "Name"`. Until then it is marked as a draft.
+  [See a sample pack](https://omega1497.github.io/qready/sample-evidence-pack.html).
 - `--ai` needs Python 3.10+, `pip install 'qready[ai] @ git+https://github.com/omega1497/qready'` and an
   `ANTHROPIC_API_KEY`. Without `--ai` the report is created locally without explanations.
 
@@ -133,8 +141,12 @@ pip install -e ".[dev]" && pytest -q
 
 ## Known limitations (MVP)
 
-- Regex-based detection: also matches comments/docs; misses indirect usage. Next step: AST/data-flow analysis
-  or plug in PQCA CBOMkit / sonar-cryptography as additional engines.
+- Python hashes marked `usedforsecurity=False` are trusted, not listed as findings, and counted in `coverage.json`.
+- Files over 1 MB, lines over 2,000 characters, hidden folders and folders such as `vendor`, `build` and `node_modules`
+  are skipped and listed in `coverage.json`.
+- Pattern-based detection: comments and switched-off ciphers (`!RC4`) are ignored, and Python import names are resolved,
+  but indirect use (algorithm names in variables, wrappers) is missed. Accuracy has not been measured on a labelled
+  sample, so check findings before acting on them. Next step: data-flow analysis or plug in PQCA CBOMkit / sonar-cryptography as additional engines.
 - TLS check measures *support* for hybrid X25519MLKEM768, not what every client negotiates.
 - No binary/container scanning yet (CBOMkit-theia can be integrated).
 

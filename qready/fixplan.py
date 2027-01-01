@@ -17,6 +17,7 @@ import re
 from collections import Counter, OrderedDict
 from typing import Any, Callable, Iterable, Optional
 
+from .textprep import strip_exclusions
 from .policy import DISCLAIMER_DE, assess
 
 TIERS = ("A", "B", "C")
@@ -199,7 +200,8 @@ def _weak_list_item(f: Any, a: dict, ctx: dict) -> dict:
 
 def _web_weak_cipher(f: Any, a: dict, ctx: dict) -> dict:
     snippet = _get(f, "snippet") or ""
-    suites = sorted({m.group(0) for m in _re(_WEAK_SUITE).finditer(snippet) if ":" not in m.group(0)})
+    enabled = strip_exclusions(snippet, True)  # "!RC4" already switches RC4 off and must stay
+    suites = sorted({m.group(0) for m in _re(_WEAK_SUITE).finditer(enabled) if ":" not in m.group(0)})
     s = _SERVER[_server(f)]
     what = ", ".join(f"`{x}`" for x in suites[:4]) or f"Suiten mit {_get(f, 'algorithm')}"
     return {"tier": "B",
@@ -332,6 +334,9 @@ RULES = [
     _r("sshd-remove-weak", build=_weak_list_item, source={"config"}, text=r"sshcfg-weak-(kex|cipher|mac|hostkey)"),
     _r("sshd-hostkey", build=_hostkey, source={"config"}, text=r"sshcfg-keyfile"),
     # --- web server / proxy TLS configs ---
+    _r("tls-config-old-version", "B", "Veraltete Protokollversionen aus der Konfiguration entfernen; TLS 1.2 und TLS 1.3 "
+       "zulassen. Vorher alte Clients prüfen.", "Konfigurationstest des Servers; " + _RESCAN,
+       source={"config"}, algorithm=r"^(SSLv\d|TLSv1(\.1)?)$"),
     _r("tls-config-groups", build=_tls_groups, source={"config"}, text=_GROUP_DIRECTIVE,
        not_text=r"mlkem|kyber"),
     _r("tls-config-weak-cipher", build=_web_weak_cipher, source={"config"}, text=_CIPHER_DIRECTIVE,

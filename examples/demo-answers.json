@@ -1,0 +1,58 @@
+{
+  "answers": [
+    {
+      "question": "Which cryptographic algorithms does your product use, and where?",
+      "status": "answered",
+      "answer": "The attached inventory lists every use the scan found, with file and line. It includes RSA and ECDSA for signatures, ECDH for key exchange, AES-128 and 3DES for encryption, and MD5 and SHA-1 for hashing. The inventory is also available as a CycloneDX file.",
+      "finding_ids": [
+        "rsa-rsa",
+        "ec-signature-ecdsa",
+        "kex-ecdh",
+        "aes-aes-128",
+        "des-des-3des",
+        "md5-md5",
+        "sha1-sha-1"
+      ]
+    },
+    {
+      "question": "Do you use algorithms that are no longer considered secure?",
+      "status": "answered",
+      "answer": "Yes. The scan found MD5, SHA-1 and 3DES. They are first on our list of changes, together with a private key that is stored with the application files. None of this depends on quantum computers.",
+      "finding_ids": [
+        "md5-md5",
+        "sha1-sha-1",
+        "des-des-3des",
+        "private-key-file-rsa"
+      ]
+    },
+    {
+      "question": "Does your product support post-quantum key exchange?",
+      "status": "answered",
+      "answer": "The scan did not find it. The web server settings list X25519 and P-256 only, and the SSH settings also use classical key exchange. Our next step is to check whether the installed versions support X25519MLKEM768.",
+      "finding_ids": [
+        "kex-ecdh",
+        "kex-ecdh-classical-ssh-key-exchange-only"
+      ]
+    },
+    {
+      "question": "When will you complete your migration to post-quantum cryptography?",
+      "status": "needs-input",
+      "answer": "The scan shows what has to change, but not when. Please add your target dates for key exchange, signatures and certificates, and who is responsible for them.",
+      "finding_ids": []
+    },
+    {
+      "question": "How do you store and protect private keys?",
+      "status": "needs-input",
+      "answer": "The scan found one private key stored with the application files. Please add how you replaced it, where keys are stored now, and who can access them.",
+      "finding_ids": [
+        "private-key-file-rsa"
+      ]
+    },
+    {
+      "question": "Which of your own suppliers affect your cryptography?",
+      "status": "needs-input",
+      "answer": "A scan cannot answer this fully. Please add your hosting provider, certificate authority and any payment or login services, and what they have told you about their post-quantum plans.",
+      "finding_ids": []
+    }
+  ]
+}

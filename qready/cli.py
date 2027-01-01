@@ -8,7 +8,7 @@ from pathlib import Path
 import click
 
 from . import __version__
-from .scanner import scan_path
+from .scanner import new_coverage, scan_path, without_source
 from .tls import check_tls
 from .risk import prioritise, summarise
 from .cbom import to_cbom
@@ -22,14 +22,15 @@ def main():
 
 
 def _collect(path, tls_targets, ssh_targets, include_tests):
-    """Shared scan pipeline for `scan` and `plan`: returns (findings, target label)."""
+    """Shared scan pipeline for `scan` and `plan`: returns (findings, target label, what was not scanned)."""
     if not path and not tls_targets and not ssh_targets:
         raise click.UsageError("Give a PATH and/or at least one --tls or --ssh host")
     findings = []
+    coverage = new_coverage()
     target_parts = []
     if path:
         click.echo(f"Scanning {path} ...", err=True)
-        findings += scan_path(path)
+        findings += scan_path(path, coverage)
         target_parts.append(Path(path).resolve().name)
     for t in ssh_targets:
         from .sshprobe import check_ssh
@@ -44,7 +45,10 @@ def _collect(path, tls_targets, ssh_targets, include_tests):
         target_parts.append(host)
     if not include_tests:
         findings = [f for f in findings if not f.is_test]
-    return findings, " + ".join(target_parts)
+    from .readiness import skipped_count
+    if skipped_count(coverage):
+        click.echo(f"{coverage['files_scanned']} files checked, {skipped_count(coverage)} files or folders not checked.", err=True)
+    return findings, " + ".join(target_parts), coverage
 
 
 def _write_plan(out: Path, plan: dict, target: str) -> None:
@@ -70,7 +74,7 @@ def _write_plan(out: Path, plan: dict, target: str) -> None:
               show_default=True, help="Exit code 1 if such findings exist outside tests (for CI).")
 def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_paths, policy, fail_on):
     """Scan PATH (repo or folder) and/or live TLS endpoints."""
-    findings, target = _collect(path, tls_targets, ssh_targets, include_tests)
+    findings, target, coverage = _collect(path, tls_targets, ssh_targets, include_tests)
 
     findings = prioritise(findings)
     summary = summarise(findings)
@@ -98,7 +102,8 @@ def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_path
     out.mkdir(parents=True, exist_ok=True)
     (out / "cbom.json").write_text(json.dumps(to_cbom(findings, target, plan), indent=2))
     (out / "findings.json").write_text(json.dumps([f.to_dict() for f in findings], indent=2))
-    md = to_markdown(target, findings, summary, ai_plan)
+    (out / "coverage.json").write_text(json.dumps(coverage, indent=2), encoding="utf-8")
+    md = to_markdown(target, findings, summary, ai_plan, coverage=coverage)
     if policy == "bsi":
         from .policy import apply_policy, policy_summary, policy_markdown_de
         assessments = apply_policy(findings, "bsi")
@@ -153,7 +158,7 @@ def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_path
 def plan(path, tls_targets, ssh_targets, out_dir, include_tests, openssl_version, openssh_version):
     """Write a German remediation plan (Maßnahmenplan) for PATH and/or live hosts. Changes no files."""
     from .fixplan import build_plan
-    findings, target = _collect(path, tls_targets, ssh_targets, include_tests)
+    findings, target, coverage = _collect(path, tls_targets, ssh_targets, include_tests)
     findings = prioritise(findings)
     context = {k: v for k, v in (("openssl", openssl_version), ("openssh", openssh_version)) if v}
     p = build_plan(findings, context)
@@ -177,13 +182,26 @@ def plan(path, tls_targets, ssh_targets, out_dir, include_tests, openssl_version
               help="Let Claude draft the explanations. Sends algorithm names, ratings and counts only.")
 @click.option("--explanations", type=click.Path(exists=True, dir_okay=False),
               help="Use a reviewed explanations.json from an earlier --ai run instead of calling the AI.")
+@click.option("--questions", type=click.Path(exists=True, dir_okay=False),
+              help="With --ai: text file with a customer's questions, one per line. AI drafts the answers. "
+                   "The questions are sent as written.")
+@click.option("--answers", type=click.Path(exists=True, dir_okay=False),
+              help="Use a reviewed answers.json from an earlier --questions run.")
+@click.option("--reviewed-by", default="", help="Name of the person who checked the report. Without it, drafts are marked as drafts.")
 @click.option("--notice", default="", help="Extra note at the top, e.g. for a sample report.")
 @click.option("--out", "out_dir", type=click.Path(), default="qready-readiness", show_default=True)
-def report(path, tls_targets, ssh_targets, findings_file, company, use_ai, explanations, notice, out_dir):
+def report(path, tls_targets, ssh_targets, findings_file, company, use_ai, explanations, questions, answers, reviewed_by,
+           notice, out_dir):
     """Write a client-ready Quantum Readiness Report (English, NIST-aligned)."""
     from . import readiness, uspolicy
     if use_ai and explanations:
         raise click.UsageError("Use either --ai or --explanations")
+    if questions and not use_ai:
+        raise click.UsageError("--questions needs --ai")
+    if answers and use_ai:
+        raise click.UsageError("Use either --ai or --answers")
+    if reviewed_by and use_ai:
+        raise click.UsageError("Review the drafts first, then run again with --explanations or --answers and --reviewed-by")
     if findings_file:
         if path or tls_targets or ssh_targets:
             raise click.UsageError("Use either --findings or a scan target")
@@ -193,14 +211,28 @@ def report(path, tls_targets, ssh_targets, findings_file, company, use_ai, expla
         except (TypeError, ValueError) as e:
             raise click.ClickException(f"Not a qready findings file: {e}")
         target = Path(findings_file).resolve().parent.name
+        notes = Path(findings_file).with_name("coverage.json")
+        try:
+            coverage = {**new_coverage(), **json.loads(notes.read_text(encoding="utf-8"))} if notes.exists() else None
+        except (TypeError, ValueError) as e:
+            raise click.ClickException(f"Not a qready coverage file: {e}")
     else:
-        findings, target = _collect(path, tls_targets, ssh_targets, True)
+        findings, target, coverage = _collect(path, tls_targets, ssh_targets, True)
     findings = prioritise(findings)
     score = summarise(findings)["score"]
     assessments = uspolicy.assess_all(findings)
     rows = readiness.items(assessments)
-    texts = None
+    texts = replies = None
     try:
+        if answers:
+            replies = readiness.check_answers(json.loads(Path(answers).read_text(encoding="utf-8")), rows)
+        elif questions:
+            from .ai import answer
+            asked = [q.strip() for q in Path(questions).read_text(encoding="utf-8").splitlines() if q.strip()]
+            if not asked:
+                raise ValueError("the questions file is empty")
+            click.echo("Drafting answers with AI ...", err=True)
+            replies = answer(rows, uspolicy.summary(assessments)["counts"], asked, coverage)
         if explanations:
             texts = readiness.check_explanations(json.loads(Path(explanations).read_text(encoding="utf-8")), rows)
         elif use_ai and rows:
@@ -208,20 +240,26 @@ def report(path, tls_targets, ssh_targets, findings_file, company, use_ai, expla
             click.echo("Drafting explanations with AI ...", err=True)
             texts = explain(rows, uspolicy.summary(assessments)["counts"])
     except (RuntimeError, ValueError) as e:
-        raise click.ClickException(f"Explanations not usable: {e}")
+        raise click.ClickException(f"Explanations or answers not usable: {e}")
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     if texts:
         (out / "explanations.json").write_text(json.dumps(texts, indent=2, ensure_ascii=False), encoding="utf-8")
+    if replies:
+        (out / "answers.json").write_text(json.dumps(replies, indent=2, ensure_ascii=False), encoding="utf-8")
+    if coverage is not None:
+        (out / "coverage.json").write_text(json.dumps(coverage, indent=2), encoding="utf-8")
     (out / "cbom.json").write_text(json.dumps(to_cbom(findings, target, None), indent=2), encoding="utf-8")
-    (out / "findings.json").write_text(json.dumps([f.to_dict() for f in findings], indent=2), encoding="utf-8")
+    (out / "findings.json").write_text(json.dumps([without_source(f) for f in findings], indent=2), encoding="utf-8")
     (out / "readiness-report.html").write_text(
-        readiness.to_html(company or target, score, assessments, texts, ai_used=bool(texts), notice=notice),
+        readiness.to_html(company or target, score, assessments, texts, ai_used=bool(texts), notice=notice,
+                          coverage=coverage, answers=replies, reviewed_by=reviewed_by),
         encoding="utf-8")
     click.echo(f"Report written to {out}/readiness-report.html")
     if use_ai and texts:
-        click.echo(f"Review {out}/explanations.json before sending the report. After editing it, run again with "
-                   f"--explanations {out}/explanations.json")
+        again = f"--explanations {out}/explanations.json" + (f" --answers {out}/answers.json" if replies else "")
+        click.echo(f"Check the drafts before sending the report. Edit the JSON files, then run again with {again} "
+                   '--reviewed-by "Your name"')
 
 
 @main.command()

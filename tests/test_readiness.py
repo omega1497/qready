@@ -125,3 +125,48 @@ def test_report_from_findings_file_matches_direct_scan(tmp_path):
 def test_demo_explanations_match_demo_scan(rows):
     data = json.loads((DEMO.parent / "demo-explanations.json").read_text(encoding="utf-8"))
     readiness.check_explanations(data, rows)
+
+
+def drafted(**change):
+    return {"answers": [{"question": "Which algorithms do you use?", "status": "answered", "answer": "We use RSA.",
+                         "finding_ids": [], **change}]}
+
+
+def test_answers_are_checked(rows):
+    q = ["Which algorithms do you use?"]
+    good = drafted(finding_ids=[rows[0]["id"]])
+    assert readiness.check_answers(good, rows, q) is good
+    for bad in (drafted(finding_ids=["invented"]), drafted(status="compliant"), drafted(answer=" "), {"answers": []}, {}):
+        with pytest.raises(ValueError):
+            readiness.check_answers(bad, rows)
+    with pytest.raises(ValueError):
+        readiness.check_answers(good, rows, ["Another question?"])
+
+
+def test_pack_from_draft_to_reviewed(monkeypatch, tmp_path, rows):
+    sent = []
+
+    def ask(system, schema, data, model):
+        sent.append(data)
+        return texts(rows) if schema is ai.EXPLAIN_SCHEMA else drafted(answer="<b>RSA</b>")
+    monkeypatch.setattr(ai, "_ask", ask)
+    q = tmp_path / "q.txt"
+    q.write_text("Which algorithms do you use?\n\n")
+    run = lambda *a: CliRunner().invoke(main, ["report", str(DEMO), "--company", "Acme", *a])
+    r = run("--ai", "--questions", str(q), "--out", str(tmp_path / "a"))
+    assert r.exit_code == 0, r.output
+    assert "Acme" not in json.dumps(sent) and "portal" not in json.dumps(sent)
+    page = (tmp_path / "a" / "readiness-report.html").read_text()
+    assert "Evidence Pack" in page and "Draft. Not yet reviewed" in page and "<b>RSA</b>" not in page
+    files = ("--explanations", str(tmp_path / "a/explanations.json"), "--answers", str(tmp_path / "a/answers.json"))
+    r = run(*files, "--reviewed-by", "Jo Doe", "--out", str(tmp_path / "b"))
+    assert r.exit_code == 0, r.output
+    page = (tmp_path / "b" / "readiness-report.html").read_text()
+    assert "Reviewed by Jo Doe" in page and "Draft. Not yet" not in page
+    assert run("--ai", "--reviewed-by", "Jo", "--out", str(tmp_path / "c")).exit_code != 0
+    assert run("--questions", str(q), "--out", str(tmp_path / "c")).exit_code != 0
+
+
+def test_demo_answers_match_demo_scan(rows):
+    data = json.loads((DEMO.parent / "demo-answers.json").read_text(encoding="utf-8"))
+    readiness.check_answers(data, rows)
