@@ -66,16 +66,16 @@
     },
     {
       "id": "rsa-rsa",
-      "meaning": "This certificate uses RSA to prove a system's identity.",
+      "meaning": "RSA is used here in a certificate and in code, to prove identity or to sign data. The key size is acceptable today.",
       "why_it_matters": "It is fine today. A future quantum computer could allow someone to forge it, so it needs a replacement plan rather than an emergency fix.",
-      "first_step": "Record where the certificate is used and when it renews, and automate its renewal.",
+      "first_step": "Record where each key and certificate is used and when it renews, and automate certificate renewal.",
       "effort": "L"
     },
     {
       "id": "rsa-rsa-2",
-      "meaning": "The code uses RSA, typically to sign data or to exchange keys.",
+      "meaning": "The code uses RSA, typically to sign data or to exchange keys. The scan could not see the key size.",
       "why_it_matters": "Changing this takes time, because other systems often depend on the same keys.",
-      "first_step": "Move the choice of algorithm into the configuration, so it can change later without rewriting code.",
+      "first_step": "Confirm that the keys have at least 2048 bits, then move the choice of algorithm into the configuration, so it can change later without rewriting code.",
       "effort": "L"
     },
     {

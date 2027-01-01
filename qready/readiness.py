@@ -23,7 +23,9 @@ def _title(g: dict) -> str:
         return f"{g['algorithm']} private key stored with the files"
     if g["rule"] == "rsa-short" and g["key_size"]:
         return f"{g['algorithm']}, {g['key_size']} bit"
-    return g["algorithm"] + (" certificate" if g["source"] == "certificate" else "")
+    if g["rule"] == "rsa" and not g["key_size"] and g["algorithm"] == "RSA":
+        return "RSA, key size not detected"
+    return g["algorithm"]
 
 
 def items(assessments: list[dict]) -> list[dict]:

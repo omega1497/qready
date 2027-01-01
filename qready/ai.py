@@ -77,7 +77,7 @@ def explain_payload(rows: list[dict], counts: dict) -> dict:
     """Everything the AI gets to see: no paths, host names, code or company name."""
     return {"counts": counts, "findings": [
         {"id": r["id"], "finding": r["title"], "algorithm": r["algorithm"], "key_size": r["key_size"], "urgency": r["verdict"],
-         "action": r["action"], "found_in": r["source"], "places": len(r["locations"]), "tests_only": r["is_test"]}
+         "action": r["action"], "found_in": r["sources"], "places": len(r["locations"]), "tests_only": r["is_test"]}
         for r in rows]}
 
 

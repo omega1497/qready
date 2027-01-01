@@ -122,10 +122,12 @@ def group(assessments: list[dict]) -> list[dict]:
     for a in assessments:
         if a["source"] == "dependency":
             continue
-        g = rows.setdefault((a["algorithm"], a["rule"], a["cnsa2"], a["action"]), {**a, "locations": [], "is_test": True})
+        g = rows.setdefault((a["algorithm"], a["rule"], a["cnsa2"], a["action"]), {**a, "locations": [], "sources": [], "is_test": True})
         loc = f"{a['location']}:{a['line']}" if a["line"] else a["location"]
         if loc not in g["locations"]:
             g["locations"].append(loc)
+        if a["source"] not in g["sources"]:
+            g["sources"].append(a["source"])
         g["is_test"] = g["is_test"] and a["is_test"]
     return sorted(rows.values(), key=lambda g: (VERDICTS.index(g["verdict"]), g["is_test"], g["rule"] != "kex",
                                                 -len(g["locations"]), g["algorithm"]))
