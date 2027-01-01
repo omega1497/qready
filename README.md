@@ -99,8 +99,8 @@ qready scan path/to/repo --tls example.com --policy us
 ```
 
 Writes an English, printable `us-report.html` (plus `us-report.md` and `us-policy.json`): what to replace now, what to
-migrate by the end of 2030, and a separate column showing what meets CNSA 2.0 for US national security systems.
-Transition dates (NIST IR 8547, Executive Order 14412) are based on secondary sources; confirm them in the primary
+plan now, and a separate column showing what meets CNSA 2.0 for US national security systems.
+Transition dates follow NIST's update of 30 December 2026. The summary of Executive Order 14412 is based on secondary sources; confirm them in the primary
 documents. Not a certification, not proof of FIPS or CMMC compliance, and FIPS 140 module validation is not checked.
 
 ## Maßnahmenplan / `qready plan`

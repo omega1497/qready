@@ -124,7 +124,8 @@ _SSH_PROOF = ("`sshd -t` vor dem Neuladen; eine bestehende Sitzung offen lassen.
 _RESCAN = "qready erneut ausführen: die Fundstelle darf nicht mehr erscheinen."
 _CODE_CHECK = "Unit- und Integrationstests, Interoperabilität mit allen Gegenstellen testen; " + _RESCAN
 
-NIST_IR = "NIST IR 8547 sieht vor, RSA und ECC nach 2030 abzukündigen und ab 2035 nicht mehr zuzulassen."
+NIST_IR = ("NIST (Stand 30.12.2026): Kurven unter 384 Bit sind nach 2027 nicht mehr zugelassen, RSA ab 2048 Bit gilt nach 2028 "
+           "als veraltet; nach 2032 sollen beide entfallen.")
 NIST_NOTE = "RSA-Schlüssel zu vergrößern ist nur eine Zwischenlösung: " + NIST_IR
 NIST_NOTE_ECC = "Auch ECC ist nur übergangsweise nutzbar: " + NIST_IR
 

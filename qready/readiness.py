@@ -138,7 +138,7 @@ def _roadmap(rows: list[dict]) -> list[tuple[str, str]]:
         ("First 30 days", "Replace what is already unsafe", names(lambda r: r["verdict"] == "replace-now")),
         ("Within 90 days", "Turn on hybrid post-quantum key exchange where your software supports it",
          names(lambda r: r["verdict"] == "transition-2030" and r["rule"] == "kex")),
-        ("By the end of 2030", "Move signatures, certificates and key transport",
+        ("Plan now, NIST dates from the end of 2027", "Move signatures, certificates and key transport",
          names(lambda r: r["verdict"] == "transition-2030" and r["rule"] != "kex")),
     ]
     return [(when, f"{what}: {which}.") for when, what, which in steps if which]
