@@ -97,7 +97,7 @@ def test_symmetric_rsa_jwt_code_tier_c():
     assert des["tier"] == "C" and "AES-256-GCM" in des["massnahme_de"] and "neu" in des["massnahme_de"]
     rsa = fix_for(F("RSA", "pke", snippet="rsa.generate_private_key(public_exponent=65537, key_size=2048)"))
     assert rsa["fix_rule"] == "asymmetric-code" and rsa["tier"] == "C"
-    assert "ML-DSA-65" in rsa["massnahme_de"] and "NIST IR 8547" in rsa["massnahme_de"]
+    assert "ML-DSA-65" in rsa["massnahme_de"] and "NIST (Stand 30.12.2026)" in rsa["massnahme_de"]
     assert "2048 Bit" in rsa["massnahme_de"]
     jwt = fix_for(F("RSA", "pke", snippet='jwt.encode(p, KEY, algorithm="RS256")'))
     assert jwt["fix_rule"] == "jwt-classical" and "RFC 9964" in jwt["massnahme_de"]

@@ -4,12 +4,12 @@ Independent of the BSI engine in ``policy.py`` (which only lends its key-size in
 
 Verdicts:
   replace-now      - not acceptable in NIST-aligned systems today, or an insecure mode
-  transition-2030  - quantum-vulnerable public-key crypto: deprecated after 2030, disallowed after 2035 (NIST IR 8547)
+  transition-2030  - quantum-vulnerable public-key crypto (the name is historical; see TIMELINE_NOTE for the current dates)
   acceptable       - no transition needed under NIST guidance
   review           - not enough information, or not a NIST-approved algorithm
 
-The 2030/2035 dates and the summary of Executive Order 14412 rest on secondary sources and must be checked against
-the primary documents before a customer relies on them. Automated assessment, not certification or legal advice.
+The dates follow NIST's transition timelines of 30 December 2026, which replace those in NIST IR 8547. The summary of
+Executive Order 14412 rests on secondary sources. Both must be checked against the primary documents before a customer relies on them. Automated assessment, not certification or legal advice.
 """
 from __future__ import annotations
 
@@ -21,18 +21,20 @@ from collections import Counter
 from .policy import _haystack, _infer_key_size
 
 VERDICTS = ("replace-now", "transition-2030", "review", "acceptable")
-LABEL = {"replace-now": "Replace now", "transition-2030": "Migrate by end of 2030",
+LABEL = {"replace-now": "Replace now", "transition-2030": "Plan migration now",
          "review": "Review", "acceptable": "Acceptable"}
 COLOR = {"replace-now": "#b42318", "transition-2030": "#b54708", "review": "#475467", "acceptable": "#067647"}
 
 DISCLAIMER = ("Automated technical assessment aligned with NIST guidance. Not a certification, not proof of FIPS, CMMC "
               "or CNSA compliance, and not legal advice. FIPS 140 validation of cryptographic modules is not checked.")
-TIMELINE_NOTE = ("NIST IR 8547 deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them after "
-                 "2035. Executive Order 14412 (June 2026) directs the FAR Council to propose a rule for covered "
+TIMELINE_NOTE = ("On 30 December 2026, NIST moved its dates forward. Curves below 384 bits, such as P-256 and Ed25519, are "
+                 "deprecated now and disallowed after 2027 for new protection. RSA from 2048 bits, P-384 and P-521 are "
+                 "deprecated after 2028. NIST plans to disallow all of them after 2032. These dates bind US federal use; "
+                 "others often follow them. Executive Order 14412 (June 2026) directs the FAR Council to propose a rule for covered "
                  "contractors with a target of 31 December 2030; it does not itself bind contractors. Confirm the "
                  "current status of the rule and the exact dates in the primary documents.")
 
-IR = "NIST IR 8547"
+IR = "NIST transition timelines, 30 December 2026"
 A131 = "NIST SP 800-131A"
 
 # (id, algorithm regex, max key size exclusive or None, verdict, meets CNSA 2.0, reference, action)

@@ -125,7 +125,7 @@ def scan(path, tls_targets, ssh_targets, out_dir, include_tests, use_ai, no_path
         (out / "us-policy.json").write_text(json.dumps({"summary": us_summary, "assessments": us}, indent=2),
                                             encoding="utf-8")
         c = us_summary["counts"]
-        click.echo(f"US policy: replace now {c['replace-now']}, migrate by 2030 {c['transition-2030']}, "
+        click.echo(f"US policy: replace now {c['replace-now']}, plan migration {c['transition-2030']}, "
                    f"review {c['review']}, acceptable {c['acceptable']}", err=True)
     (out / "report.md").write_text(md, encoding="utf-8")
     (out / "report.html").write_text(to_html(target, findings, summary, ai_plan))
