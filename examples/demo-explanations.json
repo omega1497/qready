@@ -1,0 +1,124 @@
+{
+  "executive_summary": "The scanned systems have several weaknesses that do not depend on quantum computers and should be fixed first. The most serious are a private key stored with the files and the use of MD5, which is broken. Key exchange also lacks post-quantum protection, so traffic recorded today could be decrypted in the future. Certificates and signatures can follow in a planned project. Start with the private key, because it is quick to fix and the risk is the highest.",
+  "findings": [
+    {
+      "id": "private-key-file-rsa",
+      "meaning": "This is a secret key that proves a system's identity. It is stored with the scanned files instead of being protected separately.",
+      "why_it_matters": "Anyone with access to the files, including old copies and backups, could impersonate the system that uses it.",
+      "first_step": "Issue a new key and certificate, install them only where they are needed, then remove the old key from the files.",
+      "effort": "S"
+    },
+    {
+      "id": "md5-md5",
+      "meaning": "MD5 creates a short fingerprint of data. It is broken: different data can be given the same fingerprint, and it is far too fast to protect passwords.",
+      "why_it_matters": "If it protects passwords, a leaked database could expose many of them. If it checks files or messages, tampering could go unnoticed.",
+      "first_step": "Look at the place where it is used. For passwords, switch to Argon2id. For anything else, switch to SHA-256.",
+      "effort": "M"
+    },
+    {
+      "id": "sha1-sha-1",
+      "meaning": "SHA-1 also creates fingerprints of data. Researchers have shown that two different documents can be given the same SHA-1 fingerprint.",
+      "why_it_matters": "If it is used for signatures, a signed document may no longer prove that its content is unchanged.",
+      "first_step": "Change the code to SHA-256, and check that every system reading the result can handle it.",
+      "effort": "M"
+    },
+    {
+      "id": "des-des-3des",
+      "meaning": "3DES is an old method for encrypting data. It appears in two places.",
+      "why_it_matters": "Data is protected by a method that NIST no longer accepts for encryption, which can also raise questions in an audit.",
+      "first_step": "Remove 3DES from any server settings first, then change the code to AES-256-GCM and plan how to read older data.",
+      "effort": "M"
+    },
+    {
+      "id": "sha1-kex-diffie-hellman-group14-sha1",
+      "meaning": "This setting lets administrator connections agree on a key with an outdated SHA-1 method.",
+      "why_it_matters": "An outdated option stays available on the connection used to manage the server.",
+      "first_step": "Remove it from KexAlgorithms in the SSH settings, after checking that all administrators use a current SSH client.",
+      "effort": "S"
+    },
+    {
+      "id": "des-3des-cbc",
+      "meaning": "The SSH server still accepts 3DES for administrator connections.",
+      "why_it_matters": "It gives old or misconfigured clients a weak way to connect.",
+      "first_step": "Remove 3des-cbc from the Ciphers line in the SSH settings.",
+      "effort": "S"
+    },
+    {
+      "id": "rsa-short-rsa",
+      "meaning": "A short RSA key is used in the test code only.",
+      "why_it_matters": "It does not protect real data, but test code is often copied into live systems.",
+      "first_step": "Use a 2048-bit or longer key in the tests.",
+      "effort": "S"
+    },
+    {
+      "id": "kex-ecdh",
+      "meaning": "ECDH agrees on the secret key for a connection. It is safe against today's computers, but not against a future large quantum computer.",
+      "why_it_matters": "Traffic recorded today could be decrypted later. This matters most for data that must stay confidential for years.",
+      "first_step": "Check whether each server's TLS library supports X25519MLKEM768, then add it as the preferred option and keep the current one as a fallback.",
+      "effort": "M"
+    },
+    {
+      "id": "kex-ecdh-classical-ssh-key-exchange-only",
+      "meaning": "Administrator connections use the same kind of key agreement, without post-quantum protection.",
+      "why_it_matters": "Recorded administration sessions could be read later, including anything typed in them.",
+      "first_step": "Update OpenSSH to 9.9 or later and put mlkem768x25519-sha256 first in KexAlgorithms.",
+      "effort": "S"
+    },
+    {
+      "id": "rsa-rsa",
+      "meaning": "This certificate uses RSA to prove a system's identity.",
+      "why_it_matters": "It is fine today. A future quantum computer could allow someone to forge it, so it needs a replacement plan rather than an emergency fix.",
+      "first_step": "Record where the certificate is used and when it renews, and automate its renewal.",
+      "effort": "L"
+    },
+    {
+      "id": "rsa-rsa-2",
+      "meaning": "The code uses RSA, typically to sign data or to exchange keys.",
+      "why_it_matters": "Changing this takes time, because other systems often depend on the same keys.",
+      "first_step": "Move the choice of algorithm into the configuration, so it can change later without rewriting code.",
+      "effort": "L"
+    },
+    {
+      "id": "ec-signature-ecdsa",
+      "meaning": "ECDSA is used to sign data and prove identity.",
+      "why_it_matters": "It is safe today, but it is on the list of methods that need a post-quantum successor.",
+      "first_step": "List every system that checks these signatures.",
+      "effort": "L"
+    },
+    {
+      "id": "rsa-rsa-key",
+      "meaning": "The SSH server identifies itself to administrators with an RSA key.",
+      "why_it_matters": "There is no urgent risk. It belongs in the same plan as the other signatures.",
+      "first_step": "Add it to the migration list, and follow OpenSSH's releases for post-quantum host keys.",
+      "effort": "M"
+    },
+    {
+      "id": "ec-signature-eddsa-ed25519-key",
+      "meaning": "The SSH server also has an Ed25519 key, a modern choice by today's standards.",
+      "why_it_matters": "There is no urgent risk. Like other public-key signatures, it needs a successor in the long term.",
+      "first_step": "Keep it for now, and migrate it together with the RSA host key.",
+      "effort": "M"
+    },
+    {
+      "id": "hmac-sha1-hmac-sha1",
+      "meaning": "This setting checks that SSH messages were not changed on the way, using the ageing SHA-1 method.",
+      "why_it_matters": "This use is less critical than signatures, but NIST is retiring SHA-1.",
+      "first_step": "Remove hmac-sha1 from the MACs line, and keep the SHA-2 options.",
+      "effort": "S"
+    },
+    {
+      "id": "aes-aes-128",
+      "meaning": "AES-128 encrypts data.",
+      "why_it_matters": "It remains acceptable under NIST guidance.",
+      "first_step": "No change needed.",
+      "effort": "S"
+    },
+    {
+      "id": "aes-aes128-cbc",
+      "meaning": "AES-128 encrypts administrator connections.",
+      "why_it_matters": "It remains acceptable under NIST guidance.",
+      "first_step": "No change needed. Prefer the GCM or CTR options where available.",
+      "effort": "S"
+    }
+  ]
+}
